@@ -5,7 +5,9 @@ import app.listeners.UserDeletedListener;
 import events.EventManager;
 import events.EventType;
 import events.user.UserRegisteredEvent;
+import repositories.ListingRepository;
 import repositories.UserRepository;
+import services.ListingService;
 import services.UserService;
 import users.User;
 
@@ -15,10 +17,12 @@ public class ApplicationContext {
 
     // Repositories
     UserRepository userRepository;
+    ListingRepository listingRepository;
     // TODO: Add repos
 
     // Services
     UserService userService;
+    ListingService listingService;
     // TODO: Add services
 
     IDGenerator idGenerator;
@@ -33,9 +37,11 @@ public class ApplicationContext {
         eventManager = new EventManager();
 
         userRepository = new UserRepository();
+        listingRepository = new ListingRepository();
         //TODO: Initialise repos
 
         userService = new UserService(userRepository, eventManager, idGenerator);
+        listingService = new ListingService(listingRepository, eventManager, idGenerator);
         //TODO: Initialise services etc
 
         registerListeners();
@@ -52,6 +58,10 @@ public class ApplicationContext {
 
     public UserService getUserService() {
         return userService;
+    }
+
+    public ListingService getListingService() {
+        return listingService;
     }
 
     private void registerListeners() {

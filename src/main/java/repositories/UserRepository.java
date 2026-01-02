@@ -17,12 +17,12 @@ public class UserRepository implements Repository<User> {
             throw new IllegalArgumentException("User cannot be null");
         }
 
-        if (user.getUserID() == null || user.getUserID().isEmpty()) {
-            throw new IllegalArgumentException("User ID cannot be null or empty");
+        if (user.getUserID() == null || user.getUserID().isBlank()) {
+            throw new IllegalArgumentException("User ID cannot be null or blank");
         }
 
-        if (user.getEmailAddress() == null || user.getEmailAddress().isEmpty()) {
-            throw new IllegalArgumentException("Email address cannot be null or empty");
+        if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
+            throw new IllegalArgumentException("Email address cannot be null or blank");
         }
 
         if (usersByID.containsKey(user.getUserID())) {
@@ -38,11 +38,11 @@ public class UserRepository implements Repository<User> {
     }
 
     @Override
-    public User search(String id) {
+    public User find(String id) {
         return usersByID.get(id);
     }
 
-    public User searchByEmail(String email) {
+    public User findByEmail(String email) {
         return usersByEmail.get(email);
     }
 
@@ -77,7 +77,7 @@ public class UserRepository implements Repository<User> {
     }
 
     public void updateEmail(String userID, String newEmail) {
-        User user = search(userID);
+        User user = find(userID);
 
         if (user == null) {
             throw new IllegalStateException("User not found: " + userID);

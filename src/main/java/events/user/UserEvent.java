@@ -1,7 +1,6 @@
 package events.user;
 
 import events.Event;
-import events.EventType;
 import users.User;
 
 public abstract class UserEvent extends Event {

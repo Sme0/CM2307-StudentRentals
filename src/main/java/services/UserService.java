@@ -1,7 +1,6 @@
 package services;
 
 import app.IDGenerator;
-import app.listeners.UserCreatedListener;
 import events.EventManager;
 import events.user.UserDeletedEvent;
 import events.user.UserRegisteredEvent;
@@ -19,14 +18,12 @@ public class UserService {
 
     private final EventManager eventManager;
     private final IDGenerator idGenerator;
-
     private final UserRepository userRepository;
 
     public UserService(UserRepository userRepository, EventManager eventManager, IDGenerator idGenerator) {
+        this.userRepository = userRepository;
         this.eventManager = eventManager;
         this.idGenerator = idGenerator;
-
-        this.userRepository = userRepository;
     }
 
     public User registerUser(UserRole role, String firstName, String lastName, String emailAddress, String passwordHash, String phoneNumber, String bio) {
@@ -58,7 +55,7 @@ public class UserService {
     }
 
     public User getUserByID(String userID) {
-        User user = userRepository.search(userID);
+        User user = userRepository.find(userID);
         if (user == null) {
             throw new UserNotFoundException(userID);
         }
@@ -66,15 +63,14 @@ public class UserService {
     }
 
     public User getUserByEmail(String emailAddress) {
-        User user = userRepository.searchByEmail(emailAddress);
+        User user = userRepository.findByEmail(emailAddress);
         if (user == null) {
             throw new UserNotFoundException(emailAddress);
         }
         return user;
     }
 
-    public User deleteUser(String userID, String performingUserID) {
-        User performingUser = getUserByID(performingUserID);
+    public User deleteUser(String userID, User performingUser) {
 
         if(!performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to manage other users: " + performingUser.getUserID());
@@ -92,7 +88,7 @@ public class UserService {
 
     public void changeUserEmail(String userID, String newEmail, User performingUser) {
 
-        if (!Objects.equals(performingUser.getUserID(), userID) || !performingUser.canManageUsers()) {
+        if (!Objects.equals(performingUser.getUserID(), userID) && !performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to manage other users: " + performingUser.getUserID());
         }
 
