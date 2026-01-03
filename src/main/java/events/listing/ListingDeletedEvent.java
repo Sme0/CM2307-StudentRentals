@@ -19,6 +19,6 @@ public class ListingDeletedEvent extends ListingEvent {
 
     @Override
     public EventType getType() {
-        return null;
+        return EventType.LISTING_DELETED;
     }
 }

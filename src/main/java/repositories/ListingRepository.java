@@ -15,12 +15,12 @@ public class ListingRepository implements Repository<Listing> {
             throw new IllegalArgumentException("Listing cannot be null");
         }
 
-        if (listing.getListingID() == null || listing.getListingID().isEmpty()) {
+        if (listing.getListingID() == null || listing.getListingID().isBlank()) {
             throw new IllegalArgumentException("Listing ID cannot be null or blank");
         }
 
         if (listing.getLandlordID() == null || listing.getLandlordID().isBlank()) {
-            throw new IllegalArgumentException("Host ID cannot be null or blank");
+            throw new IllegalArgumentException("Landlord ID cannot be null or blank");
         }
 
         if (listingsByID.containsKey(listing.getListingID())) {
@@ -67,7 +67,6 @@ public class ListingRepository implements Repository<Listing> {
                 result.put(listing.getListingID(), listing);
             }
         }
-
         return Map.copyOf(result);
     }
 

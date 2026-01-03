@@ -73,6 +73,10 @@ public class Listing {
         return maxStayDays;
     }
 
+    public AvailabilityCalendar getAvailabilityCalendar() {
+        return availabilityCalendar;
+    }
+
     public boolean isApproved() {
         return isApproved;
     }
