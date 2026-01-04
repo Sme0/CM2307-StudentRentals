@@ -1,6 +1,7 @@
 package app;
 
 import app.listeners.BookingCreatedListener;
+import app.listeners.ListingDeletedListener;
 import app.listeners.UserCreatedListener;
 import app.listeners.UserDeletedListener;
 import events.EventManager;
@@ -29,7 +30,6 @@ public class ApplicationContext {
     private final UserService userService;
     private final ListingService listingService;
     private final BookingService bookingService;
-    // TODO: Add services
 
     private final IDGenerator idGenerator;
     private final EventManager eventManager;
@@ -47,9 +47,8 @@ public class ApplicationContext {
         bookingRepository = new BookingRepository();
 
         userService = new UserService(userRepository, eventManager, idGenerator);
-        listingService = new ListingService(listingRepository, eventManager, idGenerator);
+        listingService = new ListingService(listingRepository, bookingRepository, eventManager, idGenerator);
         bookingService = new BookingService(bookingRepository, listingRepository,  eventManager, idGenerator);
-        //TODO: Initialise services etc
 
         registerListeners();
 
@@ -81,7 +80,10 @@ public class ApplicationContext {
         );
 
         eventManager.subscribe(
-                new UserDeletedListener(),
+                new UserDeletedListener(
+                        listingService,
+                        bookingService
+                ),
                 EventType.USER_DELETED
         );
 
@@ -89,18 +91,26 @@ public class ApplicationContext {
                 new BookingCreatedListener(),
                 EventType.BOOKING_CREATED
         );
+
+        eventManager.subscribe(
+                new ListingDeletedListener(bookingService),
+                EventType.LISTING_DELETED
+        );
     }
 
     // Session Management
-    //TODO: Does this need to be in a separate class?
 
-    public User login(User user) {
-        if (user == null) {
-            throw new IllegalArgumentException("User cannot be null");
+    public void login(User user, String password) {
+
+        if(!user.getPassword().equals(password)) {
+            throw new IllegalArgumentException("Email and password do not match");
         }
 
         this.currentUser = user;
-        return user;
+    }
+
+    public void logout() {
+        this.currentUser = null;
     }
 
     public boolean isLoggedIn() {

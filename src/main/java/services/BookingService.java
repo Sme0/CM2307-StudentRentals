@@ -2,6 +2,7 @@ package services;
 
 import app.IDGenerator;
 import bookings.Booking;
+import bookings.BookingStatus;
 import events.EventManager;
 import events.booking.BookingDeletedEvent;
 import events.booking.BookingRegisteredEvent;
@@ -14,6 +15,8 @@ import repositories.ListingRepository;
 import users.User;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class BookingService {
@@ -74,6 +77,41 @@ public class BookingService {
         bookingRepository.delete(bookingID);
         eventManager.publish(new BookingDeletedEvent(removed, performingUser));
         return removed;
+    }
+
+    public void deleteBookingsForListing(String listingID) {
+        for (Booking booking : bookingRepository.getBookingsByListing(listingID)) {
+            bookingRepository.delete(booking.getBookingID());
+            eventManager.publish(new BookingDeletedEvent(booking, null));
+
+        }
+    }
+
+    public void deleteBookingsForUser(String userID) {
+        for (Booking booking : bookingRepository.getBookingsByRenter(userID)) {
+            bookingRepository.delete(booking.getBookingID());
+            eventManager.publish(new BookingDeletedEvent(booking, null));
+
+        }
+    }
+
+    public List<Booking> getBookingsByRenter(String userID) {
+        return bookingRepository.getBookingsByRenter(userID);
+    }
+
+    public List<Booking> getBookingsByLandLord(String userID, BookingStatus bookingStatus) {
+        if (userID == null || userID.isBlank()) {
+            throw new IllegalArgumentException("User ID cannot be null or blank");
+        }
+
+        List<Booking> bookings = new ArrayList<>();
+        for (Booking booking : bookingRepository.getAllBookings()) {
+            Listing listing = listingRepository.find(booking.getListingID());
+            if (listing.getLandlordID().equals(userID) && (bookingStatus == null || booking.getStatus() == bookingStatus)) {
+                bookings.add(booking);
+            }
+        }
+        return List.copyOf(bookings);
     }
 
     public void acceptBooking(String bookingID, User performingUser) {

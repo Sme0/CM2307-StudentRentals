@@ -1,11 +1,13 @@
 package repositories;
 
 import bookings.Booking;
+import users.User;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class BookingRepository implements Repository<Booking> {
 
@@ -75,4 +77,19 @@ public class BookingRepository implements Repository<Booking> {
         }
         return List.copyOf(bookings);
     }
+
+    public List<Booking> getBookingsByListing(String listingID) {
+        List<Booking> result = new ArrayList<>();
+        for (Booking booking : bookingsByID.values()) {
+            if (booking.getListingID().equals(listingID)) {
+                result.add(booking);
+            }
+        }
+        return result;
+    }
+
+    public List<Booking> getAllBookings() {
+        return new ArrayList<>(bookingsByID.values());
+    }
+
 }

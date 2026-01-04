@@ -2,23 +2,22 @@ package users;
 
 public class UserFactory {
 
-    public static User createUser(UserRole role, String userID, String firstName, String lastName, String emailAddress, String passwordHash, String phoneNumber, String bio) {
+    public static User createUser(UserRole role, String userID, String firstName, String lastName, String emailAddress, String password, String phoneNumber) {
         return switch (role) {
-            case STUDENT -> new Student.Builder()
+            case RENTER -> new Student.Builder()
                     .userID(userID)
                     .firstName(firstName)
                     .lastName(lastName)
                     .emailAddress(emailAddress)
-                    .passwordHash(passwordHash)
+                    .password(password)
                     .phoneNumber(phoneNumber)
                     .build();
             case LANDLORD -> new Landlord.Builder()
-                    .bio(bio)
                     .userID(userID)
                     .firstName(firstName)
                     .lastName(lastName)
                     .emailAddress(emailAddress)
-                    .passwordHash(passwordHash)
+                    .password(password)
                     .phoneNumber(phoneNumber)
                     .build();
             case ADMIN -> new Admin.Builder()
@@ -26,7 +25,7 @@ public class UserFactory {
                     .firstName(firstName)
                     .lastName(lastName)
                     .emailAddress(emailAddress)
-                    .passwordHash(passwordHash)
+                    .password(password)
                     .phoneNumber(phoneNumber)
                     .build();
             default -> throw new IllegalArgumentException("Invalid role: " + role);

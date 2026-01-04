@@ -1,7 +1,7 @@
 package users;
 
 public enum UserRole {
-    STUDENT,
+    RENTER,
     LANDLORD,
     ADMIN
 }

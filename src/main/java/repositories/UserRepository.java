@@ -100,4 +100,5 @@ public class UserRepository implements Repository<User> {
         user.setEmailInternal(newEmail);
         usersByEmail.put(newEmail, user);
     }
+
 }

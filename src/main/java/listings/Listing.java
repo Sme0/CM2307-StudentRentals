@@ -9,14 +9,12 @@ public class Listing {
     private final String landlordID;
     private String title;
     private final Address address;
-    private float pricePerDay;
+    private double pricePerDay;
     private Set<String> amenities;
-    private Set<String> houseRules;
     private int maxGuests;
     private int minStayDays;
     private int maxStayDays;
     private final AvailabilityCalendar availabilityCalendar;
-    private boolean isApproved;
 
     private Listing(Builder builder) {
         this.listingID = builder.listingID;
@@ -25,12 +23,10 @@ public class Listing {
         this.address = builder.address;
         this.pricePerDay = builder.pricePerDay;
         this.amenities = new HashSet<>(builder.amenities);
-        this.houseRules = new HashSet<>(builder.houseRules);
         this.maxGuests = builder.maxGuests;
         this.minStayDays = builder.minStayDays;
         this.maxStayDays = builder.maxStayDays;
         this.availabilityCalendar = builder.availabilityCalendar;
-        this.isApproved = builder.isApproved;
     }
 
     // Getters
@@ -49,16 +45,12 @@ public class Listing {
 
     public Address getAddress() {return address;}
 
-    public float getPricePerDay() {
+    public double getPricePerDay() {
         return pricePerDay;
     }
 
     public Set<String> getAmenities() {
         return Set.copyOf(amenities);
-    }
-
-    public Set<String> getHouseRules() {
-        return Set.copyOf(houseRules);
     }
 
     public int getMaxGuests() {
@@ -77,9 +69,6 @@ public class Listing {
         return availabilityCalendar;
     }
 
-    public boolean isApproved() {
-        return isApproved;
-    }
 
     public void setTitle(String title) {
         if (title == null || title.isBlank()) {
@@ -106,17 +95,6 @@ public class Listing {
         amenities.remove(amenity);
     }
 
-    public void addHouseRule(String houseRule) {
-        if (houseRule == null || houseRule.isBlank()) {
-            throw new IllegalArgumentException("House rule cannot be null or blank");
-        }
-        houseRules.add(houseRule);
-    }
-
-    public void removeHouseRule(String houseRule) {
-        houseRules.remove(houseRule);
-    }
-
     public void setMaxGuests(int maxGuests) {
         if (maxGuests < 1) {
             throw new IllegalArgumentException("Max guests cannot be less than 1");
@@ -138,23 +116,17 @@ public class Listing {
         this.maxStayDays = maxStayDays;
     }
 
-    public void approve() {
-        isApproved = true;
-    }
-
     public static class Builder {
         private String listingID;
         private String landlordID;
         private String title;
         private Address address;
-        private float pricePerDay;
+        private double pricePerDay;
         private Set<String> amenities = new HashSet<>();
-        private Set<String> houseRules = new HashSet<>();
         private int maxGuests = 1;
         private int minStayDays = 1;
         private int maxStayDays = 365;
         private final AvailabilityCalendar availabilityCalendar = new AvailabilityCalendar();
-        private boolean isApproved = false;
 
         public Builder listingID(String listingID) {
             this.listingID = listingID;
@@ -176,18 +148,13 @@ public class Listing {
             return this;
         }
 
-        public Builder pricePerDay(float pricePerDay) {
+        public Builder pricePerDay(double pricePerDay) {
             this.pricePerDay = pricePerDay;
             return this;
         }
 
         public Builder amenities(Set<String> amenities) {
             this.amenities = amenities;
-            return this;
-        }
-
-        public Builder houseRules(Set<String> houseRules) {
-            this.houseRules = houseRules;
             return this;
         }
 
@@ -203,11 +170,6 @@ public class Listing {
 
         public Builder maxStayDays(int maxStayDays) {
             this.maxStayDays = maxStayDays;
-            return this;
-        }
-
-        public Builder approved(boolean approved) {
-            this.isApproved = approved;
             return this;
         }
 

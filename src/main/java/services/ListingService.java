@@ -1,6 +1,7 @@
 package services;
 
 import app.IDGenerator;
+import bookings.Booking;
 import events.EventManager;
 import events.listing.ListingDeletedEvent;
 import events.listing.ListingRegisteredEvent;
@@ -9,6 +10,7 @@ import exceptions.PermissionDeniedException;
 import listings.Address;
 import listings.Listing;
 import listings.filtering.ListingSearcher;
+import repositories.BookingRepository;
 import repositories.ListingRepository;
 import users.User;
 
@@ -22,9 +24,11 @@ public class ListingService {
     private final EventManager eventManager;
     private final IDGenerator idGenerator;
     private final ListingRepository listingRepository;
+    private final BookingRepository bookingRepository;
 
-    public ListingService(ListingRepository listingRepository, EventManager eventManager, IDGenerator idGenerator) {
+    public ListingService(ListingRepository listingRepository, BookingRepository bookingRepository, EventManager eventManager, IDGenerator idGenerator) {
         this.listingRepository = listingRepository;
+        this.bookingRepository = bookingRepository;
         this.eventManager = eventManager;
         this.idGenerator = idGenerator;
     }
@@ -33,7 +37,7 @@ public class ListingService {
             String landlordID,
             String title,
             Address address,
-            float pricePerDay,
+            double pricePerDay,
             int maxGuests,
             int minStayDays,
             int maxStayDays
@@ -102,13 +106,11 @@ public class ListingService {
         return removed;
     }
 
-    public void approveListing(String listingID) {
-        Listing listing = listingRepository.find(listingID);
-
-        if (listing == null) {
-            throw new ListingNotFoundException(listingID);
+    public void deleteListingsForUser(String userID) {
+        for (Listing listing : listingRepository.getListingsByLandlord(userID).values()) {
+            listingRepository.delete(listing.getListingID());
+            eventManager.publish(new ListingDeletedEvent(listing, null));
         }
-
-        listing.approve();
     }
+
 }

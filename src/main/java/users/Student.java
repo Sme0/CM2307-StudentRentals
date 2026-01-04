@@ -8,7 +8,7 @@ public class Student extends User {
 
     @Override
     public UserRole getRole() {
-        return UserRole.STUDENT;
+        return UserRole.RENTER;
     }
 
     @Override

@@ -4,6 +4,7 @@ import listings.Listing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class BaseSearcher implements ListingSearcher {
 
@@ -11,4 +12,5 @@ public class BaseSearcher implements ListingSearcher {
     public List<Listing> search(List<Listing> listings) {
         return new ArrayList<>(listings);
     }
+
 }

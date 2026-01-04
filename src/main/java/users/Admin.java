@@ -18,7 +18,7 @@ public class Admin extends User {
 
     @Override
     public boolean canBookListing() {
-        return false;
+        return true;
     }
 
     @Override

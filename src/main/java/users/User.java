@@ -6,7 +6,7 @@ public abstract class User {
 
     private final String userID;
     private String emailAddress;
-    private String passwordHash;
+    private String password;
     private String firstName;
     private String lastName;
     private String phoneNumber;
@@ -16,7 +16,7 @@ public abstract class User {
         // Mandatory Fields
         this.userID = Objects.requireNonNull(builder.userID, "ID must not be null");
         this.emailAddress = Objects.requireNonNull(builder.emailAddress, "Email address must not be null");
-        this.passwordHash = Objects.requireNonNull(builder.passwordHash, "Password must not be null");
+        this.password = Objects.requireNonNull(builder.password, "Password must not be null");
         this.firstName = Objects.requireNonNull(builder.firstName, "First name must not be null");
         this.lastName = Objects.requireNonNull(builder.lastName, "Last name must not be null");
 
@@ -45,12 +45,12 @@ public abstract class User {
         return emailAddress;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
+    public String getPassword() {
+        return password;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getFirstName() {
@@ -87,7 +87,7 @@ public abstract class User {
         private String firstName;
         private String lastName;
         private String emailAddress;
-        private String passwordHash;
+        private String password;
         private String phoneNumber;
 
         public Builder userID(String userID) {
@@ -110,8 +110,8 @@ public abstract class User {
             return this;
         }
 
-        public Builder passwordHash(String passwordHash) {
-            this.passwordHash = passwordHash;
+        public Builder password(String password) {
+            this.password = password;
             return this;
         }
 

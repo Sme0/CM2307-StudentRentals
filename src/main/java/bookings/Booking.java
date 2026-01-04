@@ -9,13 +9,13 @@ public class Booking {
     private final String renterID;
     private final LocalDate startDate;
     private final LocalDate endDate;
-    private final float totalPrice;
+    private final double totalPrice;
 
     private BookingState state;
     private boolean reserveDates;
     private boolean releaseDates;
 
-    public Booking(String bookingID, String listingID, String renterID, LocalDate startDate, LocalDate endDate, float totalPrice) {
+    public Booking(String bookingID, String listingID, String renterID, LocalDate startDate, LocalDate endDate, double totalPrice) {
         this.bookingID = bookingID;
         this.listingID = listingID;
         this.renterID = renterID;
@@ -46,7 +46,7 @@ public class Booking {
         return endDate;
     }
 
-    public float getTotalPrice() {
+    public double getTotalPrice() {
         return totalPrice;
     }
 

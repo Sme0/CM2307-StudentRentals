@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 
 public class AmenitiesFilter extends SearcherDecorator {
 
-    private Set<String> requiredAmenities;
+    private final Set<String> requiredAmenities;
 
     public AmenitiesFilter(ListingSearcher wrapped, Set<String> requiredAmenities) {
         super(wrapped);
@@ -21,6 +21,6 @@ public class AmenitiesFilter extends SearcherDecorator {
         List<Listing> results = super.search(listings);
         return results.stream()
                 .filter(listing -> listing.getAmenities().containsAll(requiredAmenities))
-                .collect(Collectors.toList());
+                .toList();
     }
 }

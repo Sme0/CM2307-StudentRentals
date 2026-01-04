@@ -2,9 +2,19 @@ package app.listeners;
 
 import events.EventListener;
 import events.user.UserDeletedEvent;
+import services.BookingService;
+import services.ListingService;
 import users.User;
 
 public class UserDeletedListener implements EventListener<UserDeletedEvent> {
+
+    private final ListingService listingService;
+    private final BookingService bookingService;
+
+    public  UserDeletedListener(ListingService listingService, BookingService bookingService) {
+        this.listingService = listingService;
+        this.bookingService = bookingService;
+    }
 
     @Override
     public void onEvent(UserDeletedEvent event) {
@@ -24,5 +34,8 @@ public class UserDeletedListener implements EventListener<UserDeletedEvent> {
                     "Role: " + deletedUser.getRole().toString() + "\n"
             );
         }
+
+        listingService.deleteListingsForUser(deletedUser.getUserID());
+        bookingService.deleteBookingsForUser(deletedUser.getUserID());
     }
 }
