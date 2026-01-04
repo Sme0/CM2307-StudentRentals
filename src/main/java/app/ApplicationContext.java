@@ -6,7 +6,6 @@ import app.listeners.UserCreatedListener;
 import app.listeners.UserDeletedListener;
 import events.EventManager;
 import events.EventType;
-import events.user.UserRegisteredEvent;
 import repositories.BookingRepository;
 import repositories.ListingRepository;
 import repositories.UserRepository;
@@ -14,8 +13,6 @@ import services.BookingService;
 import services.ListingService;
 import services.UserService;
 import users.User;
-
-import java.awt.print.Book;
 
 public class ApplicationContext {
 
@@ -47,7 +44,7 @@ public class ApplicationContext {
         bookingRepository = new BookingRepository();
 
         userService = new UserService(userRepository, eventManager, idGenerator);
-        listingService = new ListingService(listingRepository, bookingRepository, eventManager, idGenerator);
+        listingService = new ListingService(listingRepository, eventManager, idGenerator);
         bookingService = new BookingService(bookingRepository, listingRepository,  eventManager, idGenerator);
 
         registerListeners();

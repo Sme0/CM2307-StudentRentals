@@ -1,7 +1,6 @@
 package services;
 
 import app.IDGenerator;
-import bookings.Booking;
 import events.EventManager;
 import events.listing.ListingDeletedEvent;
 import events.listing.ListingRegisteredEvent;
@@ -24,11 +23,9 @@ public class ListingService {
     private final EventManager eventManager;
     private final IDGenerator idGenerator;
     private final ListingRepository listingRepository;
-    private final BookingRepository bookingRepository;
 
-    public ListingService(ListingRepository listingRepository, BookingRepository bookingRepository, EventManager eventManager, IDGenerator idGenerator) {
+    public ListingService(ListingRepository listingRepository, EventManager eventManager, IDGenerator idGenerator) {
         this.listingRepository = listingRepository;
-        this.bookingRepository = bookingRepository;
         this.eventManager = eventManager;
         this.idGenerator = idGenerator;
     }

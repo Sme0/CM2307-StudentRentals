@@ -8,7 +8,7 @@ import java.util.TreeMap;
 
 public class AvailabilityCalendar {
 
-    private final NavigableMap<LocalDate, DateRange> ranges =  new TreeMap<LocalDate, DateRange>();
+    private final NavigableMap<LocalDate, DateRange> ranges = new TreeMap<>();
 
     public boolean isAvailable(LocalDate start, LocalDate end) {
         validateRange(start, end);

@@ -2,7 +2,6 @@ package events.booking;
 
 import bookings.Booking;
 import events.Event;
-import events.EventType;
 
 public abstract class BookingEvent extends Event {
 

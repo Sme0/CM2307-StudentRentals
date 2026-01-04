@@ -2,9 +2,7 @@ package listings.filtering.decorators;
 
 import listings.Listing;
 import listings.filtering.ListingSearcher;
-
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class PriceRangeFilter extends SearcherDecorator {
 

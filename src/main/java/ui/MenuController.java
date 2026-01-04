@@ -6,7 +6,7 @@ import java.util.Stack;
 public class MenuController {
 
     private final Scanner scanner = new Scanner(System.in);
-    private Stack<UIMenu> menuStack = new Stack<>();
+    private final Stack<UIMenu> menuStack = new Stack<>();
 
     public void start(UIMenu menu) {
         menuStack.push(menu);

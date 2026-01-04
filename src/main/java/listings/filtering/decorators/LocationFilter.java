@@ -1,6 +1,5 @@
 package listings.filtering.decorators;
 
-import listings.Address;
 import listings.Listing;
 import listings.filtering.ListingSearcher;
 
@@ -9,7 +8,7 @@ import java.util.stream.Collectors;
 
 public class LocationFilter extends SearcherDecorator {
 
-    private String city;
+    private final String city;
 
     public LocationFilter(ListingSearcher wrapped, String city) {
         super(wrapped);

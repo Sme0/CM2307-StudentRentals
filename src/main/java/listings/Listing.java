@@ -10,7 +10,7 @@ public class Listing {
     private String title;
     private final Address address;
     private double pricePerDay;
-    private Set<String> amenities;
+    private final Set<String> amenities;
     private int maxGuests;
     private int minStayDays;
     private int maxStayDays;
