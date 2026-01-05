@@ -1,5 +1,7 @@
 package ui;
 
+import app.ApplicationContext;
+
 import java.util.Scanner;
 import java.util.Stack;
 
@@ -7,6 +9,15 @@ public class MenuController {
 
     private final Scanner scanner = new Scanner(System.in);
     private final Stack<UIMenu> menuStack = new Stack<>();
+    private ApplicationContext applicationContext;
+
+    public MenuController(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
+
+    public ApplicationContext getApplicationContext() {
+        return applicationContext;
+    }
 
     public void start(UIMenu menu) {
         menuStack.push(menu);
@@ -28,8 +39,7 @@ public class MenuController {
                 int choice = promptInt("Choose option");
                 currentMenu.select(choice);
             } catch (Exception e) {
-//                System.out.println("Error: " + "Invalid input");
-                throw e;
+                System.out.println("Error: " + "Invalid input");
             }
         }
     }

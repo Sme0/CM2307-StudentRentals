@@ -11,7 +11,6 @@ import exceptions.PermissionDeniedException;
 import listings.AvailabilityType;
 import listings.Listing;
 import repositories.BookingRepository;
-import repositories.ListingRepository;
 import users.User;
 
 import java.time.LocalDate;
@@ -43,7 +42,7 @@ public class BookingService {
             throw new IllegalStateException("Dates not available");
         }
 
-        String bookingID = idGenerator.nextBookingID();
+        String bookingID = idGenerator.generateBookingID();
         if (bookingRepository.isExisting(bookingID)) {
             throw new IllegalStateException("Generated booking ID already exists: " + bookingID);
         }

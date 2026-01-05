@@ -1,6 +1,5 @@
 package ui.menus;
 
-import app.ApplicationContext;
 import bookings.Booking;
 import ui.MenuController;
 import ui.UIMenu;
@@ -10,8 +9,8 @@ public class ManageBookingLandlordMenu extends UIMenu {
 
     private final Booking booking;
 
-    protected ManageBookingLandlordMenu(ApplicationContext applicationContext, MenuController controller, Booking booking) {
-        super("Manage Booking", applicationContext, controller);
+    protected ManageBookingLandlordMenu(MenuController controller, Booking booking) {
+        super("Manage Booking", controller);
         this.booking = booking;
     }
 
@@ -40,7 +39,10 @@ public class ManageBookingLandlordMenu extends UIMenu {
 
     private void acceptBooking() {
         try {
-            applicationContext.getBookingService().acceptBooking(booking, applicationContext.getCurrentUser());
+            controller.getApplicationContext().getBookingService().acceptBooking(
+                    booking,
+                    controller.getApplicationContext().getCurrentUser()
+            );
             System.out.println("Booking has been accepted. Awaiting renter payment.");
         } catch (Exception e) {
             System.out.println("Error accepting booking: " + e.getMessage());
@@ -49,7 +51,10 @@ public class ManageBookingLandlordMenu extends UIMenu {
 
     private void declineBooking() {
         try {
-            applicationContext.getBookingService().declineBooking(booking, applicationContext.getCurrentUser());
+            controller.getApplicationContext().getBookingService().declineBooking(
+                    booking,
+                    controller.getApplicationContext().getCurrentUser()
+            );
             System.out.println("Booking has been declined.");
         } catch (Exception e) {
             System.out.println("Error declining booking: " + e.getMessage());

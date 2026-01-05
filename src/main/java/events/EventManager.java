@@ -29,9 +29,9 @@ public class EventManager {
 
     @SuppressWarnings("unchecked")
     private <T extends Event> void notifyListener(
-            EventListener<T> listener,
+            EventListener<T> eventListener,
             Event event
     ) {
-        listener.onEvent((T) event);
+        eventListener.onEvent((T) event);
     }
 }

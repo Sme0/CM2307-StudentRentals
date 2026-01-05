@@ -1,6 +1,5 @@
 package ui.menus;
 
-import app.ApplicationContext;
 import exceptions.UserNotFoundException;
 import ui.MenuController;
 import ui.UIMenu;
@@ -10,16 +9,16 @@ import users.UserRole;
 
 public class AccountMenu extends UIMenu {
 
-    protected AccountMenu(ApplicationContext applicationContext, MenuController controller) {
-        super("Account Menu", applicationContext, controller);
+    protected AccountMenu(MenuController controller) {
+        super("Account Menu", controller);
     }
 
     @Override
     public void buildOptions() {
         options.clear();
-        if (applicationContext.isLoggedIn()) {
+        if (controller.getApplicationContext().isLoggedIn()) {
             options.add(new UIOption("View Profile", () -> {
-                User user = applicationContext.getCurrentUser();
+                User user = controller.getApplicationContext().getCurrentUser();
                 System.out.println("Profile Details: ");
                 System.out.println("First name: " + user.getFirstName());
                 System.out.println("Last name: " + user.getLastName());
@@ -28,7 +27,7 @@ public class AccountMenu extends UIMenu {
                 System.out.println("Role: " + user.getRole());
             }));
             options.add(new UIOption("Logout", () -> {
-                applicationContext.logout();
+                controller.getApplicationContext().logout();
                 System.out.println("Successfully logged out");
                 controller.goBack();
             }));
@@ -47,7 +46,7 @@ public class AccountMenu extends UIMenu {
                 String password = controller.promptString("Password");
                 String phoneNumber = controller.promptString("Phone number");
 
-                User user = applicationContext.getUserService().registerUser(
+                User user = controller.getApplicationContext().getUserService().registerUser(
                         role,
                         firstName,
                         lastName,
@@ -55,8 +54,8 @@ public class AccountMenu extends UIMenu {
                         password,
                         phoneNumber
                 );
-                applicationContext.login(user, password);
-                System.out.println(applicationContext.isLoggedIn());
+                controller.getApplicationContext().login(user, password);
+                System.out.println(controller.getApplicationContext().isLoggedIn());
                 controller.goBack();
             }));
             options.add(new UIOption("Login", () -> {
@@ -64,8 +63,8 @@ public class AccountMenu extends UIMenu {
                 String password = controller.promptString("Password");
 
                 try {
-                    User user = applicationContext.getUserService().getUserByEmail(email);
-                    applicationContext.login(user, password);
+                    User user = controller.getApplicationContext().getUserService().getUserByEmail(email);
+                    controller.getApplicationContext().login(user, password);
                     System.out.println("Logged in as: " + user.getEmailAddress());
                     controller.goBack();
                 } catch (IllegalArgumentException | UserNotFoundException e) {

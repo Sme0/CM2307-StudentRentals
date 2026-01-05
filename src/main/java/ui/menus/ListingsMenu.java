@@ -1,6 +1,5 @@
 package ui.menus;
 
-import app.ApplicationContext;
 import bookings.Booking;
 import listings.Address;
 import listings.Listing;
@@ -17,7 +16,6 @@ import users.User;
 import users.UserRole;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -25,14 +23,14 @@ import java.util.stream.Collectors;
 
 public class ListingsMenu extends UIMenu {
 
-    protected ListingsMenu(ApplicationContext applicationContext, MenuController controller) {
-        super("Listings Menu", applicationContext, controller);
+    protected ListingsMenu(MenuController controller) {
+        super("Listings Menu", controller);
     }
 
     @Override
     public void buildOptions() {
         options.clear();
-        User user = applicationContext.getCurrentUser();
+        User user = controller.getApplicationContext().getCurrentUser();
 
         if (user.getRole() == UserRole.RENTER) {
             options.add(new UIOption("Search Listings", this::searchListings));
@@ -56,8 +54,8 @@ public class ListingsMenu extends UIMenu {
         int minStayDays = controller.promptInt("Minimum Stay Days");
         int maxStayDays = controller.promptInt("Maximum Stay Days");
 
-        Listing listing = applicationContext.getListingService().createListing(
-                applicationContext.getCurrentUser(),
+        Listing listing = controller.getApplicationContext().getListingService().createListing(
+                controller.getApplicationContext().getCurrentUser(),
                 title,
                 new Address(building, street, city, county, postCode),
                 pricePerDay,
@@ -76,7 +74,9 @@ public class ListingsMenu extends UIMenu {
         Double minPrice = controller.promptDouble("Filter by min price (leave blank for none)");
         Double maxPrice = controller.promptDouble("Filter by max price (leave blank for none)");
         String rawAmenities = controller.promptString("Filter by Amenities (comma seperated, leave blank for none)");
-        Set<String> amenities = Arrays.stream(rawAmenities.split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+        Set<String> amenities = Arrays.stream(rawAmenities.split(",")).map(String::trim).filter(
+                s -> !s.isEmpty()).collect(Collectors.toSet()
+        );
 
         ListingSearcher searcher = new BaseSearcher();
         if(!city.isBlank()) searcher = new LocationFilter(searcher, city);
@@ -86,7 +86,7 @@ public class ListingsMenu extends UIMenu {
         if(!amenities.isEmpty()) searcher = new AmenitiesFilter(searcher, amenities);
 
 
-        List<Listing> results = applicationContext.getListingService().searchListings(searcher);
+        List<Listing> results = controller.getApplicationContext().getListingService().searchListings(searcher);
 
         if (results.isEmpty()) {
             System.out.println("No listings found with those filters");
@@ -127,9 +127,9 @@ public class ListingsMenu extends UIMenu {
         LocalDate endDate = LocalDate.parse(controller.promptString("End Date (YYYY-MM-DD): "));
 
         try {
-            Booking booking = applicationContext.getBookingService().createBooking(
+            Booking booking = controller.getApplicationContext().getBookingService().createBooking(
                     listing,
-                    applicationContext.getCurrentUser(),
+                    controller.getApplicationContext().getCurrentUser(),
                     startDate,
                     endDate
             );
@@ -143,9 +143,9 @@ public class ListingsMenu extends UIMenu {
     }
 
     private void viewMyListings() {
-        Landlord landlord = (Landlord) applicationContext.getCurrentUser();
+        Landlord landlord = (Landlord) controller.getApplicationContext().getCurrentUser();
 
-        List<Listing> listings = new ArrayList<>(applicationContext.getListingService().getListingsByLandlord(landlord).values());
+        List<Listing> listings = controller.getApplicationContext().getListingService().getListingsByLandlord(landlord);
 
         if(listings.isEmpty()) {
             System.out.println("You have no listings");
@@ -172,7 +172,7 @@ public class ListingsMenu extends UIMenu {
                 continue;
             }
 
-            controller.navigateTo(new ManagingListingMenu(applicationContext, controller, listings.get(choice - 1)));
+            controller.navigateTo(new ManagingListingMenu(controller, listings.get(choice - 1)));
             break;
         }
     }

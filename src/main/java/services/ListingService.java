@@ -43,14 +43,14 @@ public class ListingService {
             throw new IllegalArgumentException("Not a valid landlord");
         }
 
-        String listingID = idGenerator.nextListingID();
+        String listingID = idGenerator.generateListingID();
         if (listingRepository.isExisting(listingID)) {
             throw new IllegalStateException("Generated listing ID already exists: " + listingID);
         }
 
         Listing listing = new Listing.Builder()
                 .listingID(listingID)
-                .landlord((Landlord) landlord)
+                .landlord(landlord)
                 .title(title)
                 .address(address)
                 .pricePerDay(pricePerDay)
@@ -65,7 +65,7 @@ public class ListingService {
         return listing;
     }
 
-    public Map<String, Listing> getListingsByLandlord(User landlord) {
+    public List<Listing> getListingsByLandlord(User landlord) {
         return listingRepository.getListingsByLandlord(landlord.getUserID());
     }
 
@@ -74,7 +74,7 @@ public class ListingService {
             throw new IllegalArgumentException("Searcher must not be null");
         }
 
-        List<Listing> allListings = new ArrayList<>(listingRepository.getAllListings().values());
+        List<Listing> allListings = new ArrayList<>(listingRepository.getAllListings());
         return searcher.search(allListings);
     }
 
@@ -94,7 +94,7 @@ public class ListingService {
     }
 
     public void deleteListingsForUser(User user) {
-        for (Listing listing : listingRepository.getListingsByLandlord(user.getUserID()).values()) {
+        for (Listing listing : listingRepository.getListingsByLandlord(user.getUserID())) {
             listingRepository.delete(listing.getListingID());
             eventManager.publish(new ListingDeletedEvent(listing, null));
         }

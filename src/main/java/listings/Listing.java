@@ -1,6 +1,6 @@
 package listings;
 
-import users.Landlord;
+import users.User;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -8,7 +8,7 @@ import java.util.Set;
 public class Listing {
 
     private final String listingID;
-    private final Landlord landlord;
+    private final User landlord;
     private String title;
     private final Address address;
     private double pricePerDay;
@@ -37,7 +37,7 @@ public class Listing {
         return listingID;
     }
 
-    public Landlord getLandlord() {
+    public User getLandlord() {
         return landlord;
     }
 
@@ -120,7 +120,7 @@ public class Listing {
 
     public static class Builder {
         private String listingID;
-        private Landlord landlord;
+        private User landlord;
         private String title;
         private Address address;
         private double pricePerDay;
@@ -135,7 +135,7 @@ public class Listing {
             return this;
         }
 
-        public Builder landlord(Landlord landlord) {
+        public Builder landlord(User landlord) {
             this.landlord = landlord;
             return this;
         }

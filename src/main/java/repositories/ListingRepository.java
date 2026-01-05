@@ -2,7 +2,9 @@ package repositories;
 
 import listings.Listing;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ListingRepository implements Repository<Listing> {
@@ -55,22 +57,22 @@ public class ListingRepository implements Repository<Listing> {
         listingsByID.clear();
     }
 
-    public Map<String, Listing> getListingsByLandlord(String landlordID) {
+    public List<Listing> getListingsByLandlord(String landlordID) {
 
         if (landlordID == null || landlordID.isBlank()) {
             throw new IllegalArgumentException("Landlord ID cannot be null or blank");
         }
 
-        Map<String, Listing> result = new HashMap<>();
+        List<Listing> result = new ArrayList<>();
         for (Listing listing : listingsByID.values()) {
             if (listing.getLandlord().getUserID().equals(landlordID)) {
-                result.put(listing.getListingID(), listing);
+                result.add(listing);
             }
         }
-        return Map.copyOf(result);
+        return List.copyOf(result);
     }
 
-    public Map<String, Listing> getAllListings() {
-        return Map.copyOf(listingsByID);
+    public List<Listing> getAllListings() {
+        return List.copyOf(listingsByID.values());
     }
 }

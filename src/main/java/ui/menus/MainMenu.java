@@ -1,28 +1,27 @@
 package ui.menus;
 
-import app.ApplicationContext;
 import ui.MenuController;
 import ui.UIMenu;
 import ui.UIOption;
 
 public class MainMenu extends UIMenu {
 
-    public MainMenu(ApplicationContext applicationContext, MenuController controller) {
-        super("Main Menu", applicationContext, controller);
+    public MainMenu(MenuController controller) {
+        super("Main Menu", controller);
     }
 
     @Override
     public void buildOptions() {
         options.clear();
-        if (applicationContext.isLoggedIn()) {
+        if (controller.getApplicationContext().isLoggedIn()) {
             options.add(new UIOption("Listings", () ->
-                    controller.navigateTo(new ListingsMenu(applicationContext, controller))));
+                    controller.navigateTo(new ListingsMenu(controller))));
             options.add(new UIOption("Bookings", () ->
-                    controller.navigateTo(new BookingsMenu(applicationContext, controller))));
+                    controller.navigateTo(new BookingsMenu(controller))));
         }
 
         options.add(new UIOption("Account", () ->
-                controller.navigateTo(new AccountMenu(applicationContext, controller))));
+                controller.navigateTo(new AccountMenu(controller))));
         options.add(new UIOption("Exit", () -> System.exit(0)));
     }
 }

@@ -10,8 +10,8 @@ public class ManageBookingRenterMenu extends UIMenu {
 
     private final Booking booking;
 
-    protected ManageBookingRenterMenu(ApplicationContext applicationContext, MenuController controller, Booking booking) {
-        super("Manage Booking", applicationContext, controller);
+    protected ManageBookingRenterMenu(MenuController controller, Booking booking) {
+        super("Manage Booking", controller);
         this.booking = booking;
     }
 
@@ -43,7 +43,10 @@ public class ManageBookingRenterMenu extends UIMenu {
 
     private void payForBooking() {
         try {
-            applicationContext.getBookingService().paymentSucceeded(booking, applicationContext.getCurrentUser());
+            controller.getApplicationContext().getBookingService().paymentSucceeded(
+                    booking,
+                    controller.getApplicationContext().getCurrentUser()
+            );
             System.out.println("Payment Successful. Booking confirmed.");
         } catch (Exception e) {
             System.out.println("Payment Failed: " + e.getMessage());
@@ -52,7 +55,10 @@ public class ManageBookingRenterMenu extends UIMenu {
 
     private void cancelBooking() {
         try {
-            applicationContext.getBookingService().cancelBooking(booking, applicationContext.getCurrentUser());
+            controller.getApplicationContext().getBookingService().cancelBooking(
+                    booking,
+                    controller.getApplicationContext().getCurrentUser()
+            );
             System.out.println("Booking Cancelled.");
             controller.goBack();
         } catch (Exception e) {

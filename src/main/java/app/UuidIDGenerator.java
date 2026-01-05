@@ -9,12 +9,12 @@ class UuidIDGenerator implements IDGenerator{
     }
 
     @Override
-    public String nextListingID() {
+    public String generateListingID() {
         return "L-" + UUID.randomUUID();
     }
 
     @Override
-    public String nextBookingID() {
+    public String generateBookingID() {
         return "B-" + UUID.randomUUID();
     }
 }

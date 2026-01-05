@@ -16,8 +16,8 @@ public class Main {
 
     public static void main(String[] args) {
         ApplicationContext applicationContext = ApplicationContext.getInstance();
-        MenuController menuController = new MenuController();
-        UIMenu mainMenu = new MainMenu(applicationContext, menuController);
+        MenuController menuController = new MenuController(applicationContext);
+        UIMenu mainMenu = new MainMenu(menuController);
 
         User renter = applicationContext.getUserService().registerUser(
                 UserRole.RENTER,

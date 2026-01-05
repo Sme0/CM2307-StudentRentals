@@ -10,8 +10,8 @@ public class ManagingListingMenu extends UIMenu {
 
     private final Listing listing;
 
-    protected ManagingListingMenu(ApplicationContext applicationContext, MenuController controller, Listing listing) {
-        super("Managing Listing", applicationContext, controller);
+    protected ManagingListingMenu(MenuController controller, Listing listing) {
+        super("Managing Listing", controller);
         this.listing = listing;
     }
 
@@ -29,9 +29,9 @@ public class ManagingListingMenu extends UIMenu {
     }
 
     private void deleteListing(){
-        applicationContext.getListingService().deleteListing(
+        controller.getApplicationContext().getListingService().deleteListing(
                 listing,
-                applicationContext.getCurrentUser()
+                controller.getApplicationContext().getCurrentUser()
         );
 
         System.out.println("Listing has been deleted");

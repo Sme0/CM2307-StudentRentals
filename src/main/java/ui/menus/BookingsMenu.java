@@ -13,14 +13,14 @@ import java.util.List;
 
 public class BookingsMenu extends UIMenu {
 
-    protected BookingsMenu(ApplicationContext applicationContext, MenuController controller) {
-        super("Bookings Menu", applicationContext, controller);
+    protected BookingsMenu(MenuController controller) {
+        super("Bookings Menu", controller);
     }
 
     @Override
     public void buildOptions() {
         options.clear();
-        User user = applicationContext.getCurrentUser();
+        User user = controller.getApplicationContext().getCurrentUser();
 
         if (user.getRole() == UserRole.RENTER) {
             options.add(new UIOption("My Bookings", this::viewMyBookings));
@@ -61,8 +61,8 @@ public class BookingsMenu extends UIMenu {
     }
 
     private void viewMyBookings() {
-        User user = applicationContext.getCurrentUser();
-        List<Booking> bookings = applicationContext.getBookingService().getBookingsByRenter(user);
+        User user = controller.getApplicationContext().getCurrentUser();
+        List<Booking> bookings = controller.getApplicationContext().getBookingService().getBookingsByRenter(user);
 
         if(bookings.isEmpty()){
             System.out.println("You have no bookings");
@@ -74,11 +74,11 @@ public class BookingsMenu extends UIMenu {
         if (selected == null) {
             return;
         }
-        controller.navigateTo(new ManageBookingRenterMenu(applicationContext, controller, selected));
+        controller.navigateTo(new ManageBookingRenterMenu(controller, selected));
     }
 
     private void bookingRequests() {
-        List<Booking> bookings = applicationContext.getBookingService().getBookingsByLandLord(applicationContext.getCurrentUser(), BookingStatus.PENDING);
+        List<Booking> bookings = controller.getApplicationContext().getBookingService().getBookingsByLandLord(controller.getApplicationContext().getCurrentUser(), BookingStatus.PENDING);
 
         if(bookings.isEmpty()){
             System.out.println("You have no bookings");
@@ -90,11 +90,11 @@ public class BookingsMenu extends UIMenu {
         if (selected == null) {
             return;
         }
-        controller.navigateTo(new ManageBookingLandlordMenu(applicationContext, controller, selected));
+        controller.navigateTo(new ManageBookingLandlordMenu(controller, selected));
     }
 
     private void confirmedBookings() {
-        List<Booking> bookings = applicationContext.getBookingService().getBookingsByLandLord(applicationContext.getCurrentUser(), BookingStatus.CONFIRMED);
+        List<Booking> bookings = controller.getApplicationContext().getBookingService().getBookingsByLandLord(controller.getApplicationContext().getCurrentUser(), BookingStatus.CONFIRMED);
 
         if(bookings.isEmpty()){
             System.out.println("You have no bookings");
@@ -106,7 +106,7 @@ public class BookingsMenu extends UIMenu {
         if (selected == null) {
             return;
         }
-        controller.navigateTo(new ManageBookingLandlordMenu(applicationContext, controller, selected));
+        controller.navigateTo(new ManageBookingLandlordMenu(controller, selected));
     }
 
 }

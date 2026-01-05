@@ -9,11 +9,9 @@ public abstract class UIMenu {
 
     private final String title;
     protected final List<UIOption> options = new ArrayList<>();
-    protected ApplicationContext applicationContext;
     protected MenuController controller;
 
-    protected UIMenu(String title, ApplicationContext applicationContext, MenuController controller) {
-        this.applicationContext = applicationContext;
+    protected UIMenu(String title, MenuController controller) {
         this.controller = controller;
         this.title = title;
     }

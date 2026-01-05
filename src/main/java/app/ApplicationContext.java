@@ -18,11 +18,6 @@ public class ApplicationContext {
 
     private static ApplicationContext instance;
 
-    // Repositories
-    private final UserRepository userRepository;
-    private final ListingRepository listingRepository;
-    private final BookingRepository bookingRepository;
-
     // Services
     private final UserService userService;
     private final ListingService listingService;
@@ -39,13 +34,9 @@ public class ApplicationContext {
         idGenerator = new UuidIDGenerator();
         eventManager = new EventManager();
 
-        userRepository = new UserRepository();
-        listingRepository = new ListingRepository();
-        bookingRepository = new BookingRepository();
-
-        userService = new UserService(userRepository, eventManager, idGenerator);
-        listingService = new ListingService(listingRepository, eventManager, idGenerator);
-        bookingService = new BookingService(bookingRepository,  eventManager, idGenerator);
+        userService = new UserService(new UserRepository(), eventManager, idGenerator);
+        listingService = new ListingService(new ListingRepository(), eventManager, idGenerator);
+        bookingService = new BookingService(new BookingRepository(),  eventManager, idGenerator);
 
         registerListeners();
 
