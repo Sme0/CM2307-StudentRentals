@@ -35,7 +35,7 @@ public class UserDeletedListener implements EventListener<UserDeletedEvent> {
             );
         }
 
-        listingService.deleteListingsForUser(deletedUser.getUserID());
-        bookingService.deleteBookingsForUser(deletedUser.getUserID());
+        listingService.deleteListingsForUser(deletedUser);
+        bookingService.deleteBookingsForUser(deletedUser);
     }
 }

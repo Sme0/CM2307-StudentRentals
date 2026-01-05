@@ -25,22 +25,19 @@ public class BookingService {
     private final IDGenerator idGenerator;
 
     private final BookingRepository bookingRepository;
-    private final ListingRepository listingRepository;
 
-    public BookingService(BookingRepository bookingRepository, ListingRepository listingRepository, EventManager eventManager, IDGenerator idGenerator) {
+    public BookingService(BookingRepository bookingRepository, EventManager eventManager, IDGenerator idGenerator) {
         this.bookingRepository = bookingRepository;
-        this.listingRepository = listingRepository;
         this.eventManager = eventManager;
         this.idGenerator = idGenerator;
     }
 
     public Booking createBooking(
-            String listingID,
-            String renterID,
+            Listing listing,
+            User renter,
             LocalDate start,
             LocalDate end
     ) {
-        Listing listing = listingRepository.find(listingID);
 
         if (!listing.getAvailabilityCalendar().isAvailable(start, end)) {
             throw new IllegalStateException("Dates not available");
@@ -53,8 +50,8 @@ public class BookingService {
 
         Booking booking = new Booking(
                 bookingID,
-                listingID,
-                renterID,
+                listing,
+                renter,
                 start,
                 end,
                 listing.getPricePerDay() * (end.toEpochDay() - start.toEpochDay())
@@ -65,106 +62,95 @@ public class BookingService {
         return booking;
     }
 
-    public Booking deleteBooking(String bookingID, User performingUser) {
+    public Booking deleteBooking(Booking booking, User performingUser) {
 
-        Booking removed = bookingRepository.find(bookingID);
-        if (removed == null) {
-            throw new BookingNotFoundException(bookingID);
+        if (!bookingRepository.isExisting(booking.getBookingID())) {
+            throw new BookingNotFoundException(booking.getBookingID());
         }
 
-        renterPermissionCheck(removed, performingUser);
+        renterPermissionCheck(booking, performingUser);
 
-        bookingRepository.delete(bookingID);
-        eventManager.publish(new BookingDeletedEvent(removed, performingUser));
-        return removed;
+        bookingRepository.delete(booking.getBookingID());
+        eventManager.publish(new BookingDeletedEvent(booking, performingUser));
+        return booking;
     }
 
-    public void deleteBookingsForListing(String listingID) {
-        for (Booking booking : bookingRepository.getBookingsByListing(listingID)) {
+    public void deleteBookingsForListing(Listing listing) {
+        for (Booking booking : bookingRepository.getBookingsByListing(listing.getListingID())) {
             bookingRepository.delete(booking.getBookingID());
             eventManager.publish(new BookingDeletedEvent(booking, null));
-
         }
     }
 
-    public void deleteBookingsForUser(String userID) {
-        for (Booking booking : bookingRepository.getBookingsByRenter(userID)) {
+    public void deleteBookingsForUser(User user) {
+        for (Booking booking : bookingRepository.getBookingsByRenter(user.getUserID())) {
             bookingRepository.delete(booking.getBookingID());
             eventManager.publish(new BookingDeletedEvent(booking, null));
-
         }
     }
 
-    public List<Booking> getBookingsByRenter(String userID) {
-        return bookingRepository.getBookingsByRenter(userID);
+    public List<Booking> getBookingsByRenter(User user) {
+        return bookingRepository.getBookingsByRenter(user.getUserID());
     }
 
-    public List<Booking> getBookingsByLandLord(String userID, BookingStatus bookingStatus) {
-        if (userID == null || userID.isBlank()) {
-            throw new IllegalArgumentException("User ID cannot be null or blank");
-        }
+    public List<Booking> getBookingsByLandLord(User user, BookingStatus bookingStatus) {
 
         List<Booking> bookings = new ArrayList<>();
         for (Booking booking : bookingRepository.getAllBookings()) {
-            Listing listing = listingRepository.find(booking.getListingID());
-            if (listing.getLandlordID().equals(userID) && (bookingStatus == null || booking.getStatus() == bookingStatus)) {
+            Listing listing = booking.getListing();
+            if (listing.getLandlord().equals(user) && (bookingStatus == null || booking.getStatus() == bookingStatus)) {
                 bookings.add(booking);
             }
         }
         return List.copyOf(bookings);
     }
 
-    public void acceptBooking(String bookingID, User performingUser) {
+    public void acceptBooking(Booking booking, User performingUser) {
 
-        Booking booking = bookingRepository.find(bookingID);
-        if (booking == null) {
-            throw new BookingNotFoundException(bookingID);
+        if (!bookingRepository.isExisting(booking.getBookingID())) {
+            throw new BookingNotFoundException(booking.getBookingID());
         }
 
-        Listing listing = listingRepository.find(booking.getListingID());
         landlordPermissionCheck(booking, performingUser);
 
         booking.accept();
         applyMarkedDates(booking);
     }
 
-    public void paymentSucceeded(String bookingID, User performingUser) {
+    public void paymentSucceeded(Booking booking, User performingUser) {
 
-        Booking booking = bookingRepository.find(bookingID);
-        if (booking == null) {
-            throw new BookingNotFoundException(bookingID);
+        if (!bookingRepository.isExisting(booking.getBookingID())) {
+            throw new BookingNotFoundException(booking.getBookingID());
         }
 
         renterPermissionCheck(booking, performingUser);
         booking.paymentSucceeded();
     }
 
-    public void paymentFailed(String bookingID, User performingUser) {
-        Booking booking = bookingRepository.find(bookingID);
-        if (booking == null) {
-            throw new BookingNotFoundException(bookingID);
+    public void paymentFailed(Booking booking, User performingUser) {
+
+        if (!bookingRepository.isExisting(booking.getBookingID())) {
+            throw new BookingNotFoundException(booking.getBookingID());
         }
 
         renterPermissionCheck(booking, performingUser);
         booking.paymentFailed();
     }
 
-    public void declineBooking(String bookingID, User performingUser) {
-        Booking booking = bookingRepository.find(bookingID);
-        if (booking == null) {
-            throw new BookingNotFoundException(bookingID);
+    public void declineBooking(Booking booking, User performingUser) {
+
+        if (!bookingRepository.isExisting(booking.getBookingID())) {
+            throw new BookingNotFoundException(booking.getBookingID());
         }
 
-        Listing listing = listingRepository.find(booking.getListingID());
         landlordPermissionCheck(booking, performingUser);
-
         booking.decline();
     }
 
-    public void cancelBooking(String bookingID, User performingUser) {
-        Booking booking = bookingRepository.find(bookingID);
-        if (booking == null) {
-            throw new BookingNotFoundException(bookingID);
+    public void cancelBooking(Booking booking, User performingUser) {
+
+        if (!bookingRepository.isExisting(booking.getBookingID())) {
+            throw new BookingNotFoundException(booking.getBookingID());
         }
 
         renterPermissionCheck(booking, performingUser);
@@ -173,7 +159,7 @@ public class BookingService {
     }
 
     private void applyMarkedDates(Booking booking) {
-        Listing listing = listingRepository.find(booking.getListingID());
+        Listing listing = booking.getListing();
 
         if (booking.shouldReserveDates()) {
             listing.getAvailabilityCalendar().bookDates(booking.getStartDate(), booking.getEndDate());
@@ -187,14 +173,14 @@ public class BookingService {
     }
 
     private void renterPermissionCheck(Booking booking, User performingUser) {
-        if (!Objects.equals(performingUser.getUserID(), booking.getRenterID()) && !performingUser.canManageUsers()) {
+        if (!Objects.equals(performingUser, booking.getRenter()) && !performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to manage booking: " + performingUser.getUserID());
         }
     }
 
     private void landlordPermissionCheck(Booking booking, User performingUser) {
-        Listing listing = listingRepository.find(booking.getListingID());
-        if (!Objects.equals(performingUser.getUserID(), listing.getLandlordID()) && !performingUser.canManageUsers()) {
+        Listing listing = booking.getListing();
+        if (!Objects.equals(performingUser, listing.getLandlord()) && !performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to manage booking: " + performingUser.getUserID());
         }
     }

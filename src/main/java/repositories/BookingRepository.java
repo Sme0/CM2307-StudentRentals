@@ -20,12 +20,12 @@ public class BookingRepository implements Repository<Booking> {
             throw new IllegalArgumentException("Booking ID cannot be null or blank");
         }
 
-        if (booking.getListingID() == null || booking.getListingID().isBlank()) {
-            throw new IllegalArgumentException("Listing ID cannot be null or blank");
+        if (booking.getListing() == null) {
+            throw new IllegalArgumentException("Listing cannot be null");
         }
 
-        if (booking.getRenterID() == null || booking.getRenterID().isBlank()) {
-            throw new IllegalArgumentException("Renter ID cannot be null or blank");
+        if (booking.getRenter() == null) {
+            throw new IllegalArgumentException("Renter cannot be null");
         }
 
         if (bookingsByID.containsKey(booking.getBookingID())) {
@@ -68,7 +68,7 @@ public class BookingRepository implements Repository<Booking> {
 
         List<Booking> bookings = new ArrayList<>();
         for (Booking booking : bookingsByID.values()) {
-            if (booking.getRenterID().equals(renterID)) {
+            if (booking.getRenter().getUserID().equals(renterID)) {
                 bookings.add(booking);
             }
         }
@@ -78,7 +78,7 @@ public class BookingRepository implements Repository<Booking> {
     public List<Booking> getBookingsByListing(String listingID) {
         List<Booking> result = new ArrayList<>();
         for (Booking booking : bookingsByID.values()) {
-            if (booking.getListingID().equals(listingID)) {
+            if (booking.getListing().getListingID().equals(listingID)) {
                 result.add(booking);
             }
         }

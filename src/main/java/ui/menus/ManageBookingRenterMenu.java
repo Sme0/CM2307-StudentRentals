@@ -33,14 +33,17 @@ public class ManageBookingRenterMenu extends UIMenu {
                 options.add(new UIOption("Pay Now", this::payForBooking));
                 options.add(cancelBooking);
             }
-            case CANCELLED, DECLINED -> System.out.println("There are no actions available for this booking");
+            case CANCELLED, DECLINED -> {
+                System.out.println("No actions available.");
+                controller.goBack();
+            }
         }
         options.add(new UIOption("Back", () -> controller.goBack()));
     }
 
     private void payForBooking() {
         try {
-            applicationContext.getBookingService().paymentSucceeded(booking.getBookingID(), applicationContext.getCurrentUser());
+            applicationContext.getBookingService().paymentSucceeded(booking, applicationContext.getCurrentUser());
             System.out.println("Payment Successful. Booking confirmed.");
         } catch (Exception e) {
             System.out.println("Payment Failed: " + e.getMessage());
@@ -49,7 +52,7 @@ public class ManageBookingRenterMenu extends UIMenu {
 
     private void cancelBooking() {
         try {
-            applicationContext.getBookingService().cancelBooking(booking.getBookingID(), applicationContext.getCurrentUser());
+            applicationContext.getBookingService().cancelBooking(booking, applicationContext.getCurrentUser());
             System.out.println("Booking Cancelled.");
             controller.goBack();
         } catch (Exception e) {

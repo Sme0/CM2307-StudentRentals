@@ -1,12 +1,15 @@
 package bookings;
 
+import listings.Listing;
+import users.User;
+
 import java.time.LocalDate;
 
 public class Booking {
 
     private final String bookingID;
-    private final String listingID;
-    private final String renterID;
+    private final Listing listing;
+    private final User renter;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private final double totalPrice;
@@ -15,10 +18,10 @@ public class Booking {
     private boolean reserveDates;
     private boolean releaseDates;
 
-    public Booking(String bookingID, String listingID, String renterID, LocalDate startDate, LocalDate endDate, double totalPrice) {
+    public Booking(String bookingID, Listing listing, User renter, LocalDate startDate, LocalDate endDate, double totalPrice) {
         this.bookingID = bookingID;
-        this.listingID = listingID;
-        this.renterID = renterID;
+        this.listing = listing;
+        this.renter = renter;
         this.startDate = startDate;
         this.endDate = endDate;
         this.totalPrice = totalPrice;
@@ -30,12 +33,12 @@ public class Booking {
         return bookingID;
     }
 
-    public String getListingID() {
-        return listingID;
+    public Listing getListing() {
+        return listing;
     }
 
-    public String getRenterID() {
-        return renterID;
+    public User getRenter() {
+        return renter;
     }
 
     public LocalDate getStartDate() {

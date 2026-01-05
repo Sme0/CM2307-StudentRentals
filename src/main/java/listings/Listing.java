@@ -1,12 +1,14 @@
 package listings;
 
+import users.Landlord;
+
 import java.util.HashSet;
 import java.util.Set;
 
 public class Listing {
 
     private final String listingID;
-    private final String landlordID;
+    private final Landlord landlord;
     private String title;
     private final Address address;
     private double pricePerDay;
@@ -18,7 +20,7 @@ public class Listing {
 
     private Listing(Builder builder) {
         this.listingID = builder.listingID;
-        this.landlordID = builder.landlordID;
+        this.landlord = builder.landlord;
         this.title = builder.title;
         this.address = builder.address;
         this.pricePerDay = builder.pricePerDay;
@@ -35,8 +37,8 @@ public class Listing {
         return listingID;
     }
 
-    public String getLandlordID() {
-        return landlordID;
+    public Landlord getLandlord() {
+        return landlord;
     }
 
     public String getTitle() {
@@ -118,7 +120,7 @@ public class Listing {
 
     public static class Builder {
         private String listingID;
-        private String landlordID;
+        private Landlord landlord;
         private String title;
         private Address address;
         private double pricePerDay;
@@ -133,8 +135,8 @@ public class Listing {
             return this;
         }
 
-        public Builder landlordID(String landlordID) {
-            this.landlordID = landlordID;
+        public Builder landlord(Landlord landlord) {
+            this.landlord = landlord;
             return this;
         }
 
@@ -174,8 +176,8 @@ public class Listing {
         }
 
         public Listing build() {
-            if (listingID == null || landlordID == null) {
-                throw new IllegalArgumentException("listingID and landlordID must not be null");
+            if (listingID == null || landlord == null) {
+                throw new IllegalArgumentException("listingID and landlord must not be null");
             }
             if(minStayDays < 1 || minStayDays > maxStayDays) {
                 throw new IllegalArgumentException("minStayDays must be between 1 and maxStayDays");

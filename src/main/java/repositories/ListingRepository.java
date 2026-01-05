@@ -19,8 +19,8 @@ public class ListingRepository implements Repository<Listing> {
             throw new IllegalArgumentException("Listing ID cannot be null or blank");
         }
 
-        if (listing.getLandlordID() == null || listing.getLandlordID().isBlank()) {
-            throw new IllegalArgumentException("Landlord ID cannot be null or blank");
+        if (listing.getLandlord() == null) {
+            throw new IllegalArgumentException("Landlord cannot be null");
         }
 
         if (listingsByID.containsKey(listing.getListingID())) {
@@ -63,7 +63,7 @@ public class ListingRepository implements Repository<Listing> {
 
         Map<String, Listing> result = new HashMap<>();
         for (Listing listing : listingsByID.values()) {
-            if (listing.getLandlordID().equals(landlordID)) {
+            if (listing.getLandlord().getUserID().equals(landlordID)) {
                 result.put(listing.getListingID(), listing);
             }
         }

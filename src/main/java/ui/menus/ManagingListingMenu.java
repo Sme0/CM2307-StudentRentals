@@ -30,7 +30,7 @@ public class ManagingListingMenu extends UIMenu {
 
     private void deleteListing(){
         applicationContext.getListingService().deleteListing(
-                listing.getListingID(),
+                listing,
                 applicationContext.getCurrentUser()
         );
 

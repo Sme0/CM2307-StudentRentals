@@ -57,7 +57,7 @@ public class ListingsMenu extends UIMenu {
         int maxStayDays = controller.promptInt("Maximum Stay Days");
 
         Listing listing = applicationContext.getListingService().createListing(
-                applicationContext.getCurrentUser().getUserID(),
+                applicationContext.getCurrentUser(),
                 title,
                 new Address(building, street, city, county, postCode),
                 pricePerDay,
@@ -128,8 +128,8 @@ public class ListingsMenu extends UIMenu {
 
         try {
             Booking booking = applicationContext.getBookingService().createBooking(
-                    listing.getListingID(),
-                    applicationContext.getCurrentUser().getUserID(),
+                    listing,
+                    applicationContext.getCurrentUser(),
                     startDate,
                     endDate
             );
@@ -145,7 +145,7 @@ public class ListingsMenu extends UIMenu {
     private void viewMyListings() {
         Landlord landlord = (Landlord) applicationContext.getCurrentUser();
 
-        List<Listing> listings = new ArrayList<>(applicationContext.getListingService().getListingsByLandlord(landlord.getUserID()).values());
+        List<Listing> listings = new ArrayList<>(applicationContext.getListingService().getListingsByLandlord(landlord).values());
 
         if(listings.isEmpty()) {
             System.out.println("You have no listings");

@@ -47,7 +47,7 @@ public class Main {
         );
 
         Listing studio = applicationContext.getListingService().createListing(
-                landlord.getUserID(),
+                landlord,
                 "Large Studio",
                 new Address("Adam Street Gardens", "Adam St", "Cardiff", "Wales", "CF10 111"),
                 150,
@@ -56,7 +56,7 @@ public class Main {
                 30
         );
 
-        Booking booking1 = applicationContext.getBookingService().createBooking(studio.getListingID(), admin.getUserID(), LocalDate.of(2026, Month.JANUARY, 1), LocalDate.of(2026, Month.JANUARY, 10));
+        Booking booking1 = applicationContext.getBookingService().createBooking(studio, renter, LocalDate.of(2026, Month.JANUARY, 1), LocalDate.of(2026, Month.JANUARY, 10));
         menuController.start(mainMenu);
     }
 }

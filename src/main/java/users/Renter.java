@@ -1,8 +1,8 @@
 package users;
 
-public class Student extends User {
+public class Renter extends User {
 
-    protected Student(Builder builder) {
+    protected Renter(Builder builder) {
         super(builder);
     }
 
@@ -29,8 +29,8 @@ public class Student extends User {
     public static class Builder extends User.Builder {
 
         @Override
-        public User build() {
-            return new Student(this);
+        public Renter build() {
+            return new Renter(this);
         }
     }
 }

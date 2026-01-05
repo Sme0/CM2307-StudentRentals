@@ -29,7 +29,7 @@ public class Admin extends User {
     public static class Builder extends User.Builder {
 
         @Override
-        public User build() {
+        public Admin build() {
             return new Admin(this);
         }
     }

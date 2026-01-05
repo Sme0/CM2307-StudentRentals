@@ -45,7 +45,7 @@ public class ApplicationContext {
 
         userService = new UserService(userRepository, eventManager, idGenerator);
         listingService = new ListingService(listingRepository, eventManager, idGenerator);
-        bookingService = new BookingService(bookingRepository, listingRepository,  eventManager, idGenerator);
+        bookingService = new BookingService(bookingRepository,  eventManager, idGenerator);
 
         registerListeners();
 

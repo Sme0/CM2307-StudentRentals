@@ -15,7 +15,7 @@ public class ListingDeletedListener implements EventListener<ListingDeletedEvent
     @Override
     public void onEvent(ListingDeletedEvent event) {
         bookingService.deleteBookingsForListing(
-                event.getListing().getListingID()
+                event.getListing()
         );
     }
 }

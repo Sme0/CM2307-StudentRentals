@@ -35,9 +35,9 @@ public class BookingsMenu extends UIMenu {
     }
 
     private Booking chooseBooking(List<Booking> bookings) {
-        for (int i=1; i<=bookings.size();i++){
+        for (int i=0; i<bookings.size();i++){
             Booking booking = bookings.get(i);
-            System.out.println("== " + i + ". " + booking.getBookingID() + " ==\n" +
+            System.out.println("== " + (i+1) + ". " + booking.getBookingID() + " ==\n" +
                     "| Status: " + booking.getStatus() + "\n" +
                     "| Start Date: " + booking.getStartDate() + "\n" +
                     "| End Date: " + booking.getEndDate() + "\n");
@@ -56,13 +56,13 @@ public class BookingsMenu extends UIMenu {
                 continue;
             }
 
-            return bookings.get(choice + 1);
+            return bookings.get(choice - 1);
         }
     }
 
     private void viewMyBookings() {
         User user = applicationContext.getCurrentUser();
-        List<Booking> bookings = applicationContext.getBookingService().getBookingsByRenter(user.getUserID());
+        List<Booking> bookings = applicationContext.getBookingService().getBookingsByRenter(user);
 
         if(bookings.isEmpty()){
             System.out.println("You have no bookings");
@@ -78,7 +78,7 @@ public class BookingsMenu extends UIMenu {
     }
 
     private void bookingRequests() {
-        List<Booking> bookings = applicationContext.getBookingService().getBookingsByLandLord(applicationContext.getCurrentUser().getUserID(), BookingStatus.PENDING);
+        List<Booking> bookings = applicationContext.getBookingService().getBookingsByLandLord(applicationContext.getCurrentUser(), BookingStatus.PENDING);
 
         if(bookings.isEmpty()){
             System.out.println("You have no bookings");
@@ -94,7 +94,7 @@ public class BookingsMenu extends UIMenu {
     }
 
     private void confirmedBookings() {
-        List<Booking> bookings = applicationContext.getBookingService().getBookingsByLandLord(applicationContext.getCurrentUser().getUserID(), BookingStatus.CONFIRMED);
+        List<Booking> bookings = applicationContext.getBookingService().getBookingsByLandLord(applicationContext.getCurrentUser(), BookingStatus.CONFIRMED);
 
         if(bookings.isEmpty()){
             System.out.println("You have no bookings");

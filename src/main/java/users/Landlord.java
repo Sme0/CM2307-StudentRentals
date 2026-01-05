@@ -29,7 +29,7 @@ public class Landlord extends User {
     public static class Builder extends User.Builder {
 
         @Override
-        public User build() {
+        public Landlord build() {
             return new Landlord(this);
         }
     }

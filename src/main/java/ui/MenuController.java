@@ -28,7 +28,8 @@ public class MenuController {
                 int choice = promptInt("Choose option");
                 currentMenu.select(choice);
             } catch (Exception e) {
-                System.out.println("Error: " + "Invalid input");
+//                System.out.println("Error: " + "Invalid input");
+                throw e;
             }
         }
     }

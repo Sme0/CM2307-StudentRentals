@@ -11,7 +11,7 @@ public class BookingCreatedListener implements EventListener<BookingRegisteredEv
 
         System.out.println("\nYou have successfully created a booking!\n" +
                 "You may continue to payment once your booking has been accepted.\n\n" +
-                "Listing: " + booking.getListingID() + "\n" +
+                "Listing: " + booking.getListing() + "\n" +
                 "Start: " + booking.getStartDate() + "\n" +
                 "End: " + booking.getEndDate() + "\n");
     }

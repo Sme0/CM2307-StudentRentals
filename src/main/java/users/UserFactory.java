@@ -4,7 +4,7 @@ public class UserFactory {
 
     public static User createUser(UserRole role, String userID, String firstName, String lastName, String emailAddress, String password, String phoneNumber) {
         return switch (role) {
-            case RENTER -> new Student.Builder()
+            case RENTER -> new Renter.Builder()
                     .userID(userID)
                     .firstName(firstName)
                     .lastName(lastName)

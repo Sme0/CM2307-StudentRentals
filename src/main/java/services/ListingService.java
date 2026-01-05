@@ -9,8 +9,8 @@ import exceptions.PermissionDeniedException;
 import listings.Address;
 import listings.Listing;
 import listings.filtering.ListingSearcher;
-import repositories.BookingRepository;
 import repositories.ListingRepository;
+import users.Landlord;
 import users.User;
 
 import java.util.ArrayList;
@@ -31,7 +31,7 @@ public class ListingService {
     }
 
     public Listing createListing(
-            String landlordID,
+            User landlord,
             String title,
             Address address,
             double pricePerDay,
@@ -39,8 +39,8 @@ public class ListingService {
             int minStayDays,
             int maxStayDays
     ) {
-        if (landlordID == null || landlordID.isBlank()) {
-            throw new IllegalArgumentException("Landlord ID must not be null or blank");
+        if (!(landlord instanceof Landlord)) {
+            throw new IllegalArgumentException("Not a valid landlord");
         }
 
         String listingID = idGenerator.nextListingID();
@@ -50,7 +50,7 @@ public class ListingService {
 
         Listing listing = new Listing.Builder()
                 .listingID(listingID)
-                .landlordID(landlordID)
+                .landlord((Landlord) landlord)
                 .title(title)
                 .address(address)
                 .pricePerDay(pricePerDay)
@@ -65,16 +65,8 @@ public class ListingService {
         return listing;
     }
 
-    public Listing getListing(String listingID) {
-        Listing listing = listingRepository.find(listingID);
-        if (listing == null) {
-            throw new ListingNotFoundException(listingID);
-        }
-        return listing;
-    }
-
-    public Map<String, Listing> getListingsByLandlord(String landlordID) {
-        return listingRepository.getListingsByLandlord(landlordID);
+    public Map<String, Listing> getListingsByLandlord(User landlord) {
+        return listingRepository.getListingsByLandlord(landlord.getUserID());
     }
 
     public List<Listing> searchListings(ListingSearcher searcher) {
@@ -86,25 +78,23 @@ public class ListingService {
         return searcher.search(allListings);
     }
 
-    public Listing deleteListing(String listingID, User performingUser) {
+    public Listing deleteListing(Listing listing, User performingUser) {
 
-        Listing removed = listingRepository.find(listingID);
-
-        if (removed == null) {
-            throw new ListingNotFoundException(listingID);
+        if (!listingRepository.isExisting(listing.getListingID())) {
+            throw new ListingNotFoundException(listing.getListingID());
         }
 
-        if(!Objects.equals(performingUser.getUserID(), removed.getLandlordID()) && !performingUser.canManageUsers()) {
+        if(!Objects.equals(performingUser, listing.getLandlord()) && !performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to delete listing: " + performingUser.getUserID());
         }
 
-        listingRepository.delete(listingID);
-        eventManager.publish(new ListingDeletedEvent(removed, performingUser));
-        return removed;
+        listingRepository.delete(listing.getListingID());
+        eventManager.publish(new ListingDeletedEvent(listing, performingUser));
+        return listing;
     }
 
-    public void deleteListingsForUser(String userID) {
-        for (Listing listing : listingRepository.getListingsByLandlord(userID).values()) {
+    public void deleteListingsForUser(User user) {
+        for (Listing listing : listingRepository.getListingsByLandlord(user.getUserID()).values()) {
             listingRepository.delete(listing.getListingID());
             eventManager.publish(new ListingDeletedEvent(listing, null));
         }

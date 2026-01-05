@@ -112,21 +112,21 @@ public class UserService {
      * Deletes a user by their ID, but only if the performing user has the correct permission.
      * Publishes a UserDeletedEvent upon success.
      *
-     * @param userID The unique identifier of the user to delete
+     * @param user The User object to delete
      * @param performingUser The user performing the deletion
      * @return the deleted User object
      * @throws PermissionDeniedException if the performing user does not have the correct permissions
      * @throws UserNotFoundException if no user is found with the given ID
      */
-    public User deleteUser(String userID, User performingUser) {
+    public User deleteUser(User user, User performingUser) {
 
         if(!performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to manage other users: " + performingUser.getUserID());
         }
 
-        User removed = userRepository.delete(userID);
+        User removed = userRepository.delete(user.getUserID());
         if (removed == null) {
-            throw new UserNotFoundException(userID);
+            throw new UserNotFoundException(user.getUserID());
         }
 
 
@@ -138,15 +138,15 @@ public class UserService {
      * Changes the email of a user, but only if the performing usr is the same user or has relevant permissions.
      * Checks for email uniqueness before proceeding.
      *
-     * @param userID ID of the user whose email is to be changed
+     * @param user The User object whose email address is to be changed
      * @param newEmail The new email address
      * @param performingUser The user performing the email update
      * @throws PermissionDeniedException if the performing users lacks the correct permission
      * @throws EmailAlreadyInUseException if the new email is already in use
      */
-    public void changeUserEmail(String userID, String newEmail, User performingUser) {
+    public void changeUserEmail(User user, String newEmail, User performingUser) {
 
-        if (!Objects.equals(performingUser.getUserID(), userID) && !performingUser.canManageUsers()) {
+        if (!Objects.equals(performingUser.getUserID(), user.getUserID()) && !performingUser.canManageUsers()) {
             throw new PermissionDeniedException("User is not allowed to manage other users: " + performingUser.getUserID());
         }
 
@@ -154,6 +154,6 @@ public class UserService {
             throw new EmailAlreadyInUseException(newEmail);
         }
 
-        userRepository.updateEmail(userID, newEmail);
+        userRepository.updateEmail(user.getUserID(), newEmail);
     }
 }
