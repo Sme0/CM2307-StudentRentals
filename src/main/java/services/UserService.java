@@ -38,7 +38,7 @@ public class UserService {
     }
 
     /**
-     * Registers a new user. Checks for email uniqueness and generates a unique user ID
+     * Registers a new user. Checks for email uniqueness and generates a unique user ID.
      * Publishes a UserRegisteredEvent when successful.
      *
      * @param role Role of the created user

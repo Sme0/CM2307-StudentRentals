@@ -1,5 +1,10 @@
 package bookings;
 
+/**
+ * Represents the "Awaiting Payment" state of booking.
+ * In this state, the booking has been accepted and is waiting
+ * for payment from the renter.
+ */
 public class AwaitingPaymentState implements BookingState {
 
     @Override

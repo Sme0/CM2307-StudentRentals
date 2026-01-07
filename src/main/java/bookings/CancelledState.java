@@ -1,5 +1,9 @@
 package bookings;
 
+/**
+ * Represents the "Cancelled" state of a booking.
+ * In this state, no further actions can be made.
+ */
 public class CancelledState implements BookingState{
     @Override
     public BookingStatus getStatus() {

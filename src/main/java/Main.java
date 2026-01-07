@@ -50,13 +50,17 @@ public class Main {
                 landlord,
                 "Large Studio",
                 new Address("Adam Street Gardens", "Adam St", "Cardiff", "Wales", "CF10 111"),
-                150,
+                10,
                 1,
                 5,
                 30
         );
+        studio.addAmenity("WIFI");
+        studio.addAmenity("TV");
 
-        Booking booking1 = applicationContext.getBookingService().createBooking(studio, renter, LocalDate.of(2026, Month.JANUARY, 1), LocalDate.of(2026, Month.JANUARY, 10));
+        Booking booking1 = applicationContext.getBookingService().createBooking(studio, renter, LocalDate.of(2026, Month.JANUARY, 1), LocalDate.of(2026, Month.JANUARY, 2));
+        applicationContext.getBookingService().acceptBooking(booking1, landlord);
+        applicationContext.getBookingService().paymentSucceeded(booking1, renter);
         menuController.start(mainMenu);
     }
 }

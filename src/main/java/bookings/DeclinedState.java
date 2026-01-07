@@ -1,5 +1,9 @@
 package bookings;
 
+/**
+ * Represents the "Declined" state of booking.
+ * In this state, no further actions can be taken.
+ */
 public class DeclinedState implements BookingState {
     @Override
     public BookingStatus getStatus() {

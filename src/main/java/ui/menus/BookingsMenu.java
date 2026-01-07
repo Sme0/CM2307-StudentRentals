@@ -1,6 +1,5 @@
 package ui.menus;
 
-import app.ApplicationContext;
 import bookings.Booking;
 import bookings.BookingStatus;
 import ui.MenuController;
@@ -9,8 +8,12 @@ import ui.UIOption;
 import users.User;
 import users.UserRole;
 
+import java.text.DecimalFormat;
 import java.util.List;
 
+/**
+ * Subclass of {@link UIMenu} specifically for booking based actions.
+ */
 public class BookingsMenu extends UIMenu {
 
     protected BookingsMenu(MenuController controller) {
@@ -37,27 +40,23 @@ public class BookingsMenu extends UIMenu {
     private Booking chooseBooking(List<Booking> bookings) {
         for (int i=0; i<bookings.size();i++){
             Booking booking = bookings.get(i);
+            DecimalFormat df = new DecimalFormat("#0.00");
             System.out.println("== " + (i+1) + ". " + booking.getBookingID() + " ==\n" +
-                    "| Status: " + booking.getStatus() + "\n" +
-                    "| Start Date: " + booking.getStartDate() + "\n" +
-                    "| End Date: " + booking.getEndDate() + "\n");
+                    "| Listing ID: " + booking.getListing().getListingID() + "\n" +
+                    "| Start: " + booking.getStartDate() + "\n" +
+                    "| End: " + booking.getEndDate() + "\n" +
+                    "| Total Price: £" + df.format(booking.getTotalPrice()) + "\n" +
+                    "| Status: " + booking.getStatus() + "\n"
+            );
         }
 
-        while(true) {
-            System.out.println("Enter number to manage booking (or blank to cancel)");
-            Integer choice = controller.promptInt(null);
+        Integer choice = controller.getInteger("Enter number to manage booking (leave blank to cancel)", 1, bookings.size(), false);
 
-            if (choice == null) {
-                return null;
-            }
-
-            if (choice < 1 || choice > bookings.size()) {
-                System.out.println("Invalid choice");
-                continue;
-            }
-
-            return bookings.get(choice - 1);
+        if (choice == null) {
+            return null;
         }
+
+        return bookings.get(choice - 1);
     }
 
     private void viewMyBookings() {

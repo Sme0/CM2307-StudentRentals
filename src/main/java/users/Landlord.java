@@ -1,5 +1,9 @@
 package users;
 
+/**
+ * Represents a landlord user in the system.
+ * Landlords can publish listings but cannot book listings or manage users.
+ */
 public class Landlord extends User {
 
     protected Landlord(Builder builder) {
@@ -26,6 +30,9 @@ public class Landlord extends User {
         return false;
     }
 
+    /**
+     * Builder class for constructing {@link Landlord} instances.
+     */
     public static class Builder extends User.Builder {
 
         @Override

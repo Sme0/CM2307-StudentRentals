@@ -1,5 +1,9 @@
 package users;
 
+/**
+ * Represents a admin user in the system.
+ * Admins can book listings and manage users, but cannot publush listings.
+ */
 public class Admin extends User {
 
     protected Admin(Builder builder) {
@@ -26,6 +30,9 @@ public class Admin extends User {
         return true;
     }
 
+    /**
+     * Builder class for constructing {@link Admin} instances.
+     */
     public static class Builder extends User.Builder {
 
         @Override

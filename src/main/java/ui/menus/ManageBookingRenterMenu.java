@@ -1,11 +1,13 @@
 package ui.menus;
 
-import app.ApplicationContext;
 import bookings.Booking;
 import ui.MenuController;
 import ui.UIMenu;
 import ui.UIOption;
 
+/**
+ * Subclass of {@link UIMenu} specifically for managing bookings as a renter
+ */
 public class ManageBookingRenterMenu extends UIMenu {
 
     private final Booking booking;

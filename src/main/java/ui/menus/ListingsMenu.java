@@ -15,12 +15,16 @@ import users.Landlord;
 import users.User;
 import users.UserRole;
 
+import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Subclass of {@link UIMenu} specifically for listing based actions.
+ */
 public class ListingsMenu extends UIMenu {
 
     protected ListingsMenu(MenuController controller) {
@@ -43,16 +47,21 @@ public class ListingsMenu extends UIMenu {
     }
 
     private void createListing() {
-        String title = controller.promptString("Title");
-        String building = controller.promptString("Building");
-        String street = controller.promptString("Street");
-        String city = controller.promptString("City");
-        String county = controller.promptString("County");
-        String postCode = controller.promptString("Postcode");
-        double pricePerDay = controller.promptDouble("Price per day");
-        int maxGuests = controller.promptInt("Maximum Guests");
-        int minStayDays = controller.promptInt("Minimum Stay Days");
-        int maxStayDays = controller.promptInt("Maximum Stay Days");
+        String title = controller.getString("Title");
+        String building = controller.getString("Building");
+        String street = controller.getString("Street");
+        String city = controller.getString("City");
+        String county = controller.getString("County");
+        String postCode = controller.getString("Postcode");
+        double pricePerDay = controller.getDouble("Price per day", 1.0, Double.MAX_VALUE, true);
+        int maxGuests = controller.getInteger("Maximum Guests", 1, Integer.MAX_VALUE, true);
+        int minStayDays = controller.getInteger("Minimum Stay Days", 1, Integer.MAX_VALUE, true);
+        int maxStayDays = controller.getInteger("Maximum Stay Days", 1, Integer.MAX_VALUE, true);
+
+        if (maxStayDays < minStayDays) {
+            System.out.println("Error: Maximum Stay Days must be greater than Minimum Stay Days");
+            return;
+        }
 
         Listing listing = controller.getApplicationContext().getListingService().createListing(
                 controller.getApplicationContext().getCurrentUser(),
@@ -70,10 +79,10 @@ public class ListingsMenu extends UIMenu {
 
 
     private void searchListings() {
-        String city = controller.promptString("Filter by City (leave blank for none)");
-        Double minPrice = controller.promptDouble("Filter by min price (leave blank for none)");
-        Double maxPrice = controller.promptDouble("Filter by max price (leave blank for none)");
-        String rawAmenities = controller.promptString("Filter by Amenities (comma seperated, leave blank for none)");
+        String city = controller.getString("Filter by City (leave blank for none)");
+        Double minPrice = controller.getDouble("Filter by min price (leave blank for none)", 1.0, Double.MAX_VALUE, false);
+        Double maxPrice = controller.getDouble("Filter by max price (leave blank for none)", 1.0, Double.MAX_VALUE, false);
+        String rawAmenities = controller.getString("Filter by Amenities (comma seperated, leave blank for none)");
         Set<String> amenities = Arrays.stream(rawAmenities.split(",")).map(String::trim).filter(
                 s -> !s.isEmpty()).collect(Collectors.toSet()
         );
@@ -95,36 +104,44 @@ public class ListingsMenu extends UIMenu {
 
         for(int i=1; i<=results.size(); i++) {
             Listing listing = results.get(i-1);
+            DecimalFormat df = new DecimalFormat("#0.00");
             System.out.println("== " + i + ". " + listing.getTitle() + " ==\n" +
                     "| Address: " + listing.getAddress() + "\n" +
-                    "| Price per Day: £" + listing.getPricePerDay() + "\n" +
-                    "| Max Guests: " + listing.getMaxGuests() + "\n");
+                    "| Price per Day: £" + df.format(listing.getPricePerDay()) + "\n" +
+                    "| Max Guests: " + listing.getMaxGuests())
+            ;
+            if (!listing.getAmenitiesFormatted().isEmpty()) {
+                System.out.println("| Amenities: " + listing.getAmenitiesFormatted() + "\n");
+            }
         }
 
-        while(true) {
-            System.out.println("Enter number to book listing (or blank to cancel)");
-            Integer choice = controller.promptInt(null);
+        Integer choice = controller.getInteger("Enter number to book listing (leave blank to cancel)", 1, results.size(), false);
 
-            if (choice == null) {
-                break;
-            }
-
-            if (choice < 1 || choice > results.size()) {
-                System.out.println("Invalid choice");
-                continue;
-            }
-
-            Listing selected = results.get(choice - 1);
-            startBookingProcess(selected);
-            break;
+        if (choice == null) {
+            return;
         }
+
+        Listing selected = results.get(choice - 1);
+        startBookingProcess(selected);
     }
 
     private void startBookingProcess(Listing listing) {
         System.out.println("\nBooking: " + listing.getTitle());
 
-        LocalDate startDate = LocalDate.parse(controller.promptString("Start Date (YYYY-MM-DD): "));
-        LocalDate endDate = LocalDate.parse(controller.promptString("End Date (YYYY-MM-DD): "));
+        LocalDate startDate = controller.getLocalDate("Start Date (YYY-MM-DD), leave blank to cancel", false);
+        if (startDate == null) {
+            return;
+        }
+
+        LocalDate endDate = controller.getLocalDate("End Date (YYYY-MM-DD), leave blank to cancel: ", false);
+        if (endDate == null) {
+            return;
+        }
+
+        if (endDate.isBefore(startDate)) {
+            System.out.println("Error: End Date must be after than Start Date");
+            return;
+        }
 
         try {
             Booking booking = controller.getApplicationContext().getBookingService().createBooking(
@@ -133,8 +150,15 @@ public class ListingsMenu extends UIMenu {
                     startDate,
                     endDate
             );
-            System.out.println("Booking has been created! You may continue to payment once the booking has been accepted");
-            System.out.println("Booking ID: " + booking.getBookingID());
+            DecimalFormat df = new DecimalFormat("#0.00");
+            System.out.println("\nYou have successfully created a booking!\n" +
+                    "You may continue to payment once your booking has been accepted.\n\n" +
+                    "| ID: " + booking.getBookingID() + "\n" +
+                    "| Listing: " + booking.getListing() + "\n" +
+                    "| Start: " + booking.getStartDate() + "\n" +
+                    "| End: " + booking.getEndDate() + "\n" +
+                    "| Total Price: " + df.format(booking.getTotalPrice()) + "\n"
+            );
             controller.goBack();
         } catch (IllegalStateException e) {
             System.out.println("Error: " + e.getMessage());
@@ -154,29 +178,26 @@ public class ListingsMenu extends UIMenu {
 
         for (int i=0; i<listings.size(); i++) {
             Listing listing = listings.get(i);
+            DecimalFormat df = new DecimalFormat("#0.00");
             System.out.println("== " + (i+1) + ". " +  listing.getTitle() + " ==\n" +
                     "| Address: " + listing.getAddress() + "\n" +
-                    "| Price per Day: £" + listing.getPricePerDay() + "\n" +
-                    "| Max Guests: " + listing.getMaxGuests() + "\n");
+                    "| Price per Day: £" + df.format(listing.getPricePerDay()) + "\n" +
+                    "| Max Guests: " + listing.getMaxGuests()
+            );
+
+            if (!listing.getAmenitiesFormatted().isEmpty()) {
+                System.out.println("| Amenities: " + listing.getAmenitiesFormatted() + "\n");
+            }
         }
 
-        while(true) {
-            Integer choice = controller.promptInt("Enter number to manage listing (or blank to cancel)");
 
-            if (choice == null) {
-                return;
-            }
+        Integer choice = controller.getInteger("Enter number to manage listing (type blank to cancel)", 1, listings.size(), false);
 
-            if (choice < 1 ||  choice > listings.size()) {
-                System.out.println("Invalid choice");
-                continue;
-            }
-
-            controller.navigateTo(new ManagingListingMenu(controller, listings.get(choice - 1)));
-            break;
+        if (choice == null) {
+            return;
         }
+
+        controller.navigateTo(new ManagingListingMenu(controller, listings.get(choice - 1)));
     }
-
-
 
 }

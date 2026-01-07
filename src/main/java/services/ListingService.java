@@ -15,21 +15,46 @@ import users.User;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Service class responsible for managing listing-related operations.
+ * Primarily interacts with ListingRepository for data, but also publishes events to EventManager.
+ */
 public class ListingService {
 
     private final EventManager eventManager;
     private final IDGenerator idGenerator;
     private final ListingRepository listingRepository;
 
+    /**
+     * Constructs a ListingService instance with its dependencies.
+     *
+     * @param listingRepository the repository for listings
+     * @param eventManager the event manager for publishing events
+     * @param idGenerator generates unique UUIDs
+     */
     public ListingService(ListingRepository listingRepository, EventManager eventManager, IDGenerator idGenerator) {
         this.listingRepository = listingRepository;
         this.eventManager = eventManager;
         this.idGenerator = idGenerator;
     }
 
+    /**
+     * Creates and registers a new {@link Listing} for the specified landlord.
+     * Publishes a ListingRegisteredEvent upon successful creation.
+     *
+     * @param landlord the landlord user creating the listing
+     * @param title the title of the listing
+     * @param address the address of the listing
+     * @param pricePerDay the price per day for the listing
+     * @param maxGuests the maximum number of guests allowed
+     * @param minStayDays the minimum stay duration in days
+     * @param maxStayDays the maximum stay duration in days
+     * @return the created Listing
+     * @throws IllegalArgumentException if the landlord is not a valid Landlord
+     * @throws IllegalStateException if the generated listing ID already exists
+     */
     public Listing createListing(
             User landlord,
             String title,
@@ -53,7 +78,7 @@ public class ListingService {
                 .landlord(landlord)
                 .title(title)
                 .address(address)
-                .pricePerDay(pricePerDay)
+                .pricePerDay(Math.round(pricePerDay * 100.0) / 100.0)
                 .maxGuests(maxGuests)
                 .minStayDays(minStayDays)
                 .maxStayDays(maxStayDays)
@@ -65,10 +90,23 @@ public class ListingService {
         return listing;
     }
 
+    /**
+     * Retrieves all listings owned by the specified landlord.
+     *
+     * @param landlord the landlord user
+     * @return a list of listings owned by the landlord
+     */
     public List<Listing> getListingsByLandlord(User landlord) {
         return listingRepository.getListingsByLandlord(landlord.getUserID());
     }
 
+    /**
+     * Searches for listings using the provided {@link ListingSearcher}.
+     *
+     * @param searcher the ListingSearcher to apply filtering criteria
+     * @return a list of listings matching the filtering criteria
+     * @throws IllegalArgumentException if the searcher is null
+     */
     public List<Listing> searchListings(ListingSearcher searcher) {
         if (searcher == null) {
             throw new IllegalArgumentException("Searcher must not be null");
@@ -78,6 +116,16 @@ public class ListingService {
         return searcher.search(allListings);
     }
 
+    /**
+     * Deletes a listing if the performing user is authorized.
+     * Publishes a ListingDeletedEvent upon successful deletion.
+     *
+     * @param listing the listing to delete
+     * @param performingUser the user performing the deletion
+     * @return the deleted Listing
+     * @throws ListingNotFoundException if the listing does not exist
+     * @throws PermissionDeniedException if the user is not authorized to delete the listing
+     */
     public Listing deleteListing(Listing listing, User performingUser) {
 
         if (!listingRepository.isExisting(listing.getListingID())) {
@@ -93,6 +141,12 @@ public class ListingService {
         return listing;
     }
 
+    /**
+     * Deletes all listings owned by the specified user.
+     * Publishes a ListingDeletedEvent for each deleted listing.
+     *
+     * @param user the user whose listings are to be deleted
+     */
     public void deleteListingsForUser(User user) {
         for (Listing listing : listingRepository.getListingsByLandlord(user.getUserID())) {
             listingRepository.delete(listing.getListingID());

@@ -1,8 +1,6 @@
 package app;
 
-import app.listeners.BookingCreatedListener;
 import app.listeners.ListingDeletedListener;
-import app.listeners.UserCreatedListener;
 import app.listeners.UserDeletedListener;
 import events.EventManager;
 import events.EventType;
@@ -14,8 +12,13 @@ import services.ListingService;
 import services.UserService;
 import users.User;
 
+/**
+ * Singleton class that provides access to application services,
+ * manages session data, and handles event subscriptions.
+ */
 public class ApplicationContext {
 
+    // Singleton instance
     private static ApplicationContext instance;
 
     // Services
@@ -29,6 +32,10 @@ public class ApplicationContext {
     // Session details
     private User currentUser;
 
+    /**
+     * Private constructor that initialises services, event manager,
+     * ID generator, and registers event listeners.
+     */
     private ApplicationContext() {
 
         idGenerator = new UuidIDGenerator();
@@ -43,6 +50,10 @@ public class ApplicationContext {
         this.currentUser = null;
     }
 
+    /**
+     * Returns the singleton instance of ApplicationContext.
+     * @return ApplicationContext instance
+     */
     public static ApplicationContext getInstance() {
         if (instance == null) {
             instance = new ApplicationContext();
@@ -50,23 +61,33 @@ public class ApplicationContext {
         return instance;
     }
 
+    /**
+     * Gets the UserService instance.
+     * @return UserService
+     */
     public UserService getUserService() {
         return userService;
     }
 
+    /**
+     * Gets the ListingService instance.
+     * @return ListingService
+     */
     public ListingService getListingService() {
         return listingService;
     }
 
+    /**
+     * Gets the BookingService instance.
+     * @return BookingService
+     */
     public BookingService getBookingService() {return bookingService;}
 
+    /**
+     * Registers event listeners.
+     */
     private void registerListeners() {
-
-        eventManager.subscribe(
-                new UserCreatedListener(),
-                EventType.USER_CREATED
-        );
-
+        
         eventManager.subscribe(
                 new UserDeletedListener(
                         listingService,
@@ -74,12 +95,6 @@ public class ApplicationContext {
                 ),
                 EventType.USER_DELETED
         );
-
-        eventManager.subscribe(
-                new BookingCreatedListener(),
-                EventType.BOOKING_CREATED
-        );
-
         eventManager.subscribe(
                 new ListingDeletedListener(bookingService),
                 EventType.LISTING_DELETED
@@ -88,6 +103,12 @@ public class ApplicationContext {
 
     // Session Management
 
+    /**
+     * Logs in the provided user if the password matches.
+     * @param user User to log in
+     * @param password Password to validate
+     * @throws IllegalArgumentException if the password does not match
+     */
     public void login(User user, String password) {
 
         if(!user.getPassword().equals(password)) {
@@ -97,17 +118,30 @@ public class ApplicationContext {
         this.currentUser = user;
     }
 
+    /**
+     * Logs out the current user.
+     */
     public void logout() {
         this.currentUser = null;
     }
 
+    /**
+     * Checks if a user is currently logged in.
+     * @return true if logged in, false otherwise
+     */
     public boolean isLoggedIn() {
         return currentUser != null;
     }
 
+    /**
+     * Gets the logged-in user.
+     * @return Current user, null if not logged in
+     */
     public User getCurrentUser() {return currentUser;}
 
-    //TODO
+    /**
+     * Generates sample data for the application.
+     */
     public void generateSampleData() {}
 
 }

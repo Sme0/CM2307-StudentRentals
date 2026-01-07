@@ -2,7 +2,10 @@ package app;
 
 import java.util.UUID;
 
-class UuidIDGenerator implements IDGenerator{
+/**
+ * Implementation of {@link IDGenerator} that generates unique IDs using UUIDs.
+ */
+class UuidIDGenerator implements IDGenerator {
     @Override
     public String generateUserID() {
         return "U-" + UUID.randomUUID();

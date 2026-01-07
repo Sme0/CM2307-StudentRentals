@@ -1,5 +1,10 @@
 package bookings;
 
+/**
+ * Represents the "Pending" state of a booking.
+ * In this state, the booking is awaiting action from the landlord where they can
+ * either accept or decline.
+ */
 public class PendingState implements BookingState {
     @Override
     public BookingStatus getStatus() {

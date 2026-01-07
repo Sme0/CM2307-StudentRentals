@@ -7,6 +7,9 @@ import ui.UIOption;
 import users.User;
 import users.UserRole;
 
+/**
+ * Subclass of {@link UIMenu} specifically for account based actions.
+ */
 public class AccountMenu extends UIMenu {
 
     protected AccountMenu(MenuController controller) {
@@ -19,12 +22,12 @@ public class AccountMenu extends UIMenu {
         if (controller.getApplicationContext().isLoggedIn()) {
             options.add(new UIOption("View Profile", () -> {
                 User user = controller.getApplicationContext().getCurrentUser();
-                System.out.println("Profile Details: ");
-                System.out.println("First name: " + user.getFirstName());
-                System.out.println("Last name: " + user.getLastName());
-                System.out.println("Email address: " + user.getEmailAddress());
-                System.out.println("Phone number: " + user.getPhoneNumber());
-                System.out.println("Role: " + user.getRole());
+                System.out.println("\n== Profile Details ==");
+                System.out.println("| First name: " + user.getFirstName());
+                System.out.println("| Last name: " + user.getLastName());
+                System.out.println("| Email address: " + user.getEmailAddress());
+                System.out.println("| Phone number: " + user.getPhoneNumber());
+                System.out.println("| Role: " + user.getRole() + "\n");
             }));
             options.add(new UIOption("Logout", () -> {
                 controller.getApplicationContext().logout();
@@ -34,17 +37,15 @@ public class AccountMenu extends UIMenu {
         } else {
             options.add(new UIOption("Create Account", () -> {
 
-                System.out.println("Select role: ");
-                System.out.println("1. Renter");
-                System.out.println("2. Landlord");
-                int roleChoice = controller.promptInt(null);
+                int roleChoice = controller.getInteger(
+                        "Select Role: \n1. Renter\n2. Landlord", 1, 2, true);
                 UserRole role = roleChoice == 1 ? UserRole.RENTER : UserRole.LANDLORD;
 
-                String firstName = controller.promptString("First name");
-                String lastName = controller.promptString("Last name");
-                String email = controller.promptString("Email");
-                String password = controller.promptString("Password");
-                String phoneNumber = controller.promptString("Phone number");
+                String firstName = controller.getString("First name");
+                String lastName = controller.getString("Last name");
+                String email = controller.getString("Email");
+                String password = controller.getString("Password");
+                String phoneNumber = controller.getString("Phone number");
 
                 User user = controller.getApplicationContext().getUserService().registerUser(
                         role,
@@ -55,12 +56,17 @@ public class AccountMenu extends UIMenu {
                         phoneNumber
                 );
                 controller.getApplicationContext().login(user, password);
-                System.out.println(controller.getApplicationContext().isLoggedIn());
+                System.out.println("\nWelcome to StudentRentals!\n" +
+                        "Your account has been created successfully!\n\n" +
+                        "Name: " + user.getFullName() + "\n" +
+                        "Email: " + user.getEmailAddress() + "\n" +
+                        "Role: " + user.getRole().toString() + "\n"
+                );
                 controller.goBack();
             }));
             options.add(new UIOption("Login", () -> {
-                String email = controller.promptString("Email");
-                String password = controller.promptString("Password");
+                String email = controller.getString("Email");
+                String password = controller.getString("Password");
 
                 try {
                     User user = controller.getApplicationContext().getUserService().getUserByEmail(email);

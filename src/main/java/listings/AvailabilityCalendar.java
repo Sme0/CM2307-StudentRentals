@@ -6,10 +6,21 @@ import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.TreeMap;
 
+/**
+ * Manages availability for a {@link Listing} using date ranges.
+ */
 public class AvailabilityCalendar {
 
+    /** Stores date ranges by their start date. */
     private final NavigableMap<LocalDate, DateRange> ranges = new TreeMap<>();
 
+    /**
+     * Checks if a given date range is available (not booked or blocked).
+     *
+     * @param start the start date (inclusive)
+     * @param end the end date (inclusive)
+     * @return true if available, false otherwise
+     */
     public boolean isAvailable(LocalDate start, LocalDate end) {
         validateRange(start, end);
 
@@ -25,6 +36,13 @@ public class AvailabilityCalendar {
         return ceilingEntry == null || !ceilingEntry.getValue().overlaps(start, end);
     }
 
+    /**
+     * Books the given date range if available.
+     *
+     * @param start start date (inclusive)
+     * @param end end date (inclusive)
+     * @throws IllegalArgumentException if date range is not available
+     */
     public void bookDates(LocalDate start, LocalDate end) {
         validateRange(start, end);
 
@@ -34,6 +52,13 @@ public class AvailabilityCalendar {
         ranges.put(start, new DateRange(start, end, AvailabilityType.BOOKED));
     }
 
+    /**
+     * Blocks the given date range if available.
+     *
+     * @param start start date (inclusive)
+     * @param end end date (inclusive)
+     * @throws IllegalArgumentException if date range is not available
+     */
     public void blockDates(LocalDate start, LocalDate end) {
         validateRange(start, end);
 
@@ -43,6 +68,14 @@ public class AvailabilityCalendar {
         ranges.put(start, new DateRange(start, end, AvailabilityType.BLOCKED));
     }
 
+    /**
+     * Releases a date range if its type matches the expected type.
+     *
+     * @param start start date of the range
+     * @param expectedType expected availability type
+     * @throws IllegalArgumentException if there is no range
+     * @throws IllegalStateException if the availability type does not match
+     */
     public void releaseDatesIfType(LocalDate start, AvailabilityType expectedType) {
         if(start == null) {
             throw new IllegalArgumentException("Start date cannot be null");
@@ -51,7 +84,7 @@ public class AvailabilityCalendar {
         DateRange dateRange = ranges.get(start);
 
         if(dateRange == null) {
-            throw new IllegalArgumentException("No range starting at :" + start);
+            throw new IllegalArgumentException("No range starting from " + start);
         }
         if (dateRange.getAvailabilityType() != expectedType) {
             throw new IllegalStateException("AvailabilityType does not match");
@@ -59,6 +92,14 @@ public class AvailabilityCalendar {
         ranges.remove(start);
     }
 
+    /**
+     * Finds the next available start date after a given date for a required number of days.
+     *
+     * @param after date after which to search
+     * @param requiredDays number of consecutive days required
+     * @return next available start date
+     * @throws IllegalArgumentException if requiredDays < 1
+     */
     public LocalDate getNextAvailableDate(LocalDate after, int requiredDays) {
         Objects.requireNonNull(after);
 
@@ -85,7 +126,13 @@ public class AvailabilityCalendar {
         return candidateStart;
     }
 
-
+    /**
+     * Validates that the date range is not null and start is before end.
+     *
+     * @param start start date
+     * @param end end date
+     * @throws IllegalArgumentException if invalid
+     */
     private void validateRange(LocalDate start, LocalDate end) {
         if (start == null || end == null) {
             throw new IllegalArgumentException("Dates cannot be null");

@@ -5,6 +5,9 @@ import ui.MenuController;
 import ui.UIMenu;
 import ui.UIOption;
 
+/**
+ * Subclass of {@link UIMenu} specifically for managing bookings as a landlord
+ */
 public class ManageBookingLandlordMenu extends UIMenu {
 
     private final Booking booking;

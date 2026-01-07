@@ -1,5 +1,10 @@
 package bookings;
 
+/**
+ * Represents the "Confirmed" stage of booking.
+ * In this state, the booking has been successfully paid, and
+ * now can only be cancelled by the renter.
+ */
 public class ConfirmedState implements BookingState {
 
     @Override

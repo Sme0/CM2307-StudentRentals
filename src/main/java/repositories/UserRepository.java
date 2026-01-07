@@ -5,11 +5,23 @@ import users.User;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Repository implementation for managing User entities.
+ */
 public class UserRepository implements Repository<User> {
 
+    /** Stores users mapped by their unique userID. */
     private final Map<String, User> usersByID = new HashMap<>();
+    /** Stores users mapped by their unique email address. */
     private final Map<String, User> usersByEmail = new HashMap<>();
 
+    /**
+     * Registers a new user in the repository.
+     *
+     * @param user the user to register
+     * @throws IllegalArgumentException if user or required fields are null or blank
+     * @throws IllegalStateException if the userID or email are already in use
+     */
     @Override
     public void register(User user) {
 
@@ -37,15 +49,37 @@ public class UserRepository implements Repository<User> {
         usersByEmail.put(user.getEmailAddress(), user);
     }
 
+
+    /**
+     * Finds a user by their unique ID.
+     *
+     * @param id the user ID
+     * @return the User if found, null otherwise
+     */
     @Override
     public User find(String id) {
         return usersByID.get(id);
     }
 
+
+    /**
+     * Finds a user by their email address.
+     *
+     * @param email the user's email address
+     * @return the User if found, null otherwise
+     */
     public User findByEmail(String email) {
         return usersByEmail.get(email);
     }
 
+
+    /**
+     * Deletes a user by their unique ID.
+     * Also removes the user from the email mapping.
+     *
+     * @param id the user ID
+     * @return the deleted User if found, or null otherwise
+     */
     @Override
     public User delete(String id) {
         User user = usersByID.remove(id);
@@ -56,26 +90,54 @@ public class UserRepository implements Repository<User> {
         return user;
     }
 
+    /**
+     * Checks if a user with the given ID exists.
+     *
+     * @param id the user ID
+     * @return true if the user exists, false otherwise
+     */
     @Override
     public boolean isExisting(String id) {
         return usersByID.containsKey(id);
     }
 
+    /**
+     * Checks if a user with the given email exists.
+     *
+     * @param email the user's email address
+     * @return true if the user exists, false otherwise
+     */
     public boolean isExistingByEmail(String email) {
         return usersByEmail.containsKey(email);
     }
 
+    /**
+     * Returns the total number of users in the repository.
+     *
+     * @return the count of users
+     */
     @Override
     public int count() {
         return usersByID.size();
     }
 
+    /**
+     * Deletes all users from the repository.
+     */
     @Override
     public void deleteAll() {
         usersByID.clear();
         usersByEmail.clear();
     }
 
+    /**
+     * Updates the email address of a user in the repository. Follows by updating the
+     * user's email in its instance.
+     * @param userID the user ID
+     * @param newEmail the user's new email address
+     * @throws IllegalStateException if the user is not found or the email is already in use
+     * @throws IllegalArgumentException if the new email is null or blank
+     */
     public void updateEmail(String userID, String newEmail) {
         User user = find(userID);
 

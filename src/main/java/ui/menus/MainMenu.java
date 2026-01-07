@@ -4,6 +4,9 @@ import ui.MenuController;
 import ui.UIMenu;
 import ui.UIOption;
 
+/**
+ * Subclass of {@link UIMenu} for the main menu.
+ */
 public class MainMenu extends UIMenu {
 
     public MainMenu(MenuController controller) {
