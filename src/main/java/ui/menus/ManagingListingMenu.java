@@ -30,10 +30,15 @@ public class ManagingListingMenu extends UIMenu {
         System.out.println("== " + listing.getTitle() + " ==\n" +
                 "| Address: " + listing.getAddress() + "\n" +
                 "| Price per Day: £" + df.format(listing.getPricePerDay()) + "\n" +
-                "| Max Guests: " + listing.getMaxGuests()
+                "| Max Guests: " + listing.getMaxGuests() + "\n" +
+                "| Minimum Stay: " + listing.getMinStayDays() + "\n" +
+                "| Maximum Stay: " + listing.getMaxStayDays()
         );
+
         if (!listing.getAmenitiesFormatted().isEmpty()) {
             System.out.println("| Amenities: " + listing.getAmenitiesFormatted() + "\n");
+        } else {
+            System.out.println("| Amenities: None" + "\n");
         }
 
         options.add(new UIOption("Update Price", this::updatePricePerDay));

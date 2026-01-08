@@ -2,8 +2,11 @@ package app;
 
 import app.listeners.ListingDeletedListener;
 import app.listeners.UserDeletedListener;
+import bookings.Booking;
 import events.EventManager;
 import events.EventType;
+import listings.Address;
+import listings.Listing;
 import repositories.BookingRepository;
 import repositories.ListingRepository;
 import repositories.UserRepository;
@@ -11,6 +14,9 @@ import services.BookingService;
 import services.ListingService;
 import services.UserService;
 import users.User;
+import users.UserRole;
+
+import java.time.LocalDate;
 
 /**
  * Singleton class that provides access to application services,
@@ -142,6 +148,71 @@ public class ApplicationContext {
     /**
      * Generates sample data for the application.
      */
-    public void generateSampleData() {}
+    public void generateSampleData() {
+
+        User renter = userService.registerUser(
+                UserRole.RENTER,
+                "Sam",
+                "White",
+                "renter",
+                "password",
+                "01346 358426"
+        );
+
+        User landlord = userService.registerUser(
+                UserRole.LANDLORD,
+                "John",
+                "Smith",
+                "john",
+                "password",
+                "02759 373927"
+        );
+
+        Listing studio = listingService.createListing(
+                landlord,
+                "Large Studio",
+                new Address("Adam Street Gardens", "Adam St", "Cardiff", "Wales", "CF10 111"),
+                150,
+                1,
+                2,
+                14
+        );
+        studio.addAmenity("WIFI");
+        studio.addAmenity("TV");
+        studio.getAvailabilityCalendar().blockDates(
+                LocalDate.of(2026, 1, 20),
+                LocalDate.of(2026, 1, 22)
+        );
+
+        Listing townHouse = listingService.createListing(
+                landlord,
+                "Semi-detached Town House",
+                new Address("31", "Cathays", "Cardiff", "Wales", "CF10 5GB"),
+                70,
+                2,
+                30,
+                120
+        );
+        townHouse.addAmenity("wifi");
+
+        Listing luxuryFlat = listingService.createListing(
+                landlord,
+                "Luxury Flat",
+                new Address("1", "The Gables", "Winchester", "Hampshire", "WS02 8HC"),
+                200,
+                6,
+                60,
+                180
+        );
+        luxuryFlat.addAmenity("parking");
+
+        Booking booking = bookingService.createBooking(
+                studio,
+                renter,
+                LocalDate.of(2026, 1, 10),
+                LocalDate.of(2026, 1, 12)
+        );
+        bookingService.acceptBooking(booking, landlord);
+    }
 
 }

@@ -52,6 +52,7 @@ public class BookingService {
      * @return the created Booking
      * @throws PermissionDeniedException if the renter is not allowed to book listings
      * @throws IllegalStateException if the dates are not available or booking ID already exists
+     * @throws IllegalArgumentException if the stay duration is invalid
      */
     public Booking createBooking(
             Listing listing,
@@ -66,6 +67,11 @@ public class BookingService {
 
         if (!listing.getAvailabilityCalendar().isAvailable(start, end)) {
             throw new IllegalStateException("Dates not available");
+        }
+
+        long stayDays = end.toEpochDay() - start.toEpochDay();
+        if (stayDays < listing.getMinStayDays() || stayDays > listing.getMaxStayDays()) {
+            throw new IllegalArgumentException("Invalid stay duration. Must be between " +  listing.getMinStayDays() + " and " + listing.getMaxStayDays() + " days.");
         }
 
         String bookingID = idGenerator.generateBookingID();

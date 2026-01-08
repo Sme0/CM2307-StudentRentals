@@ -108,10 +108,14 @@ public class ListingsMenu extends UIMenu {
             System.out.println("== " + i + ". " + listing.getTitle() + " ==\n" +
                     "| Address: " + listing.getAddress() + "\n" +
                     "| Price per Day: £" + df.format(listing.getPricePerDay()) + "\n" +
-                    "| Max Guests: " + listing.getMaxGuests())
+                    "| Max Guests: " + listing.getMaxGuests() + "\n" +
+                    "| Minimum Stay: " + listing.getMinStayDays() + "\n" +
+                    "| Maximum Stay: " + listing.getMaxStayDays())
             ;
             if (!listing.getAmenitiesFormatted().isEmpty()) {
                 System.out.println("| Amenities: " + listing.getAmenitiesFormatted() + "\n");
+            } else {
+                System.out.println("| Amenities: None" + "\n");
             }
         }
 
@@ -128,7 +132,7 @@ public class ListingsMenu extends UIMenu {
     private void startBookingProcess(Listing listing) {
         System.out.println("\nBooking: " + listing.getTitle());
 
-        LocalDate startDate = controller.getLocalDate("Start Date (YYY-MM-DD), leave blank to cancel", false);
+        LocalDate startDate = controller.getLocalDate("Start Date (YYYY-MM-DD), leave blank to cancel", false);
         if (startDate == null) {
             return;
         }
@@ -160,7 +164,7 @@ public class ListingsMenu extends UIMenu {
                     "| Total Price: " + df.format(booking.getTotalPrice()) + "\n"
             );
             controller.goBack();
-        } catch (IllegalStateException e) {
+        } catch (IllegalStateException | IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
 
@@ -187,6 +191,8 @@ public class ListingsMenu extends UIMenu {
 
             if (!listing.getAmenitiesFormatted().isEmpty()) {
                 System.out.println("| Amenities: " + listing.getAmenitiesFormatted() + "\n");
+            } else {
+                System.out.println("| Amenities: None" + "\n");
             }
         }
 
