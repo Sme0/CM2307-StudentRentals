@@ -8,8 +8,9 @@ public class Main {
 
     public static void main(String[] args) {
         ApplicationContext applicationContext = ApplicationContext.getInstance();
-        MenuController menuController = new MenuController(applicationContext);
+        applicationContext.generateSampleData();
 
+        MenuController menuController = new MenuController(applicationContext);
         UIMenu mainMenu = new MainMenu(menuController);
         menuController.start(mainMenu);
     }
