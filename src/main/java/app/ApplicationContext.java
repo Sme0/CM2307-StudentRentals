@@ -163,7 +163,7 @@ public class ApplicationContext {
                 UserRole.LANDLORD,
                 "John",
                 "Smith",
-                "john",
+                "landlord",
                 "password",
                 "02759 373927"
         );
